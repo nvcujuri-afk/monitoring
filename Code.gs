@@ -6,18 +6,21 @@
  * १. Google Sheets मा नयाँ Spreadsheet खोल्नुहोस् (वा अवस्थित Spreadsheet खोल्नुहोस्)।
  * २. मेनुबाट Extensions -> Apps Script मा जानुहोस्।
  * ३. त्यहाँ भएको कोड हटाई यो सम्पूर्ण Code.gs पेस्ट गर्नुहोस् र Save गर्नुहोस्।
- * ४. (ऐच्छिक - AI सारांशका लागि) Project Settings -> Script Properties मा
+ * ४. Function सूचीबाट setupSheet छानी Run गर्नुहोस् र मागिएको अनुमति दिनुहोस्।
+ *    पुरानो AttendanceDetail data भए timestamp मिलेका विवरण पनि यही function ले migrate गर्छ।
+ * ५. (ऐच्छिक - AI सारांशका लागि) Project Settings -> Script Properties मा
  *    Key: GEMINI_API_KEY र Value: तपाईंको Gemini API Key राख्नुहोस्।
- * ५. Deploy -> New deployment -> Select type: Web app छान्नुहोस्:
+ * ६. Deploy -> New deployment -> Select type: Web app छान्नुहोस्:
  *    - Execute as: Me
  *    - Who has access: Anyone
- * ६. Deploy गरेपछि प्राप्त Web App URL कपी गरी वेब एपको "प्रणाली सेटिङ्गस्" मा राख्नुहोस्।
+ * ७. Deploy गरेपछि प्राप्त Web App URL कपी गरी वेब एपको "प्रणाली सेटिङ्गस्" मा राख्नुहोस्।
  */
 
 const SHEET_NAMES = {
   SURVEY: 'Survey',
   MONITORING: 'Monitoring',
   ATTENDANCE: 'Attendance',
+  ATTENDANCE_DETAILS: 'AttendanceDetails',
   PROJECT: 'ProjectMonitoring',
   SCHEDULE: 'ScheduleMonitoring',
   USERS: 'Users',
@@ -52,6 +55,10 @@ const SHEET_HEADERS = {
     'timestamp', 'pradesh', 'jilla', 'sthaaniya', 'office', 'date', 'time', 'phone',
     'total_staff', 'working_staff', 'vacant_staff',
     'monitor_name', 'monitor_rank', 'a_office_officer', 'a_office_rank', 'rows'
+  ],
+  AttendanceDetails: [
+    'attendance_timestamp', 'date', 'pradesh', 'jilla', 'sthaaniya', 'office', 'time',
+    'category', 'rank', 'symbol', 'name', 'extra'
   ],
   ProjectMonitoring: [
     'timestamp', 'pm_project_name', 'pm_pradesh', 'pm_jilla', 'pm_sthaaniya_taha', 'pm_ward_no',
@@ -227,6 +234,25 @@ function ensureAllSheets_() {
   Object.values(SHEET_NAMES).forEach(name => getOrCreateSheet_(name));
 }
 
+function setupSheet() {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(25000);
+  try {
+    ensureAllSheets_();
+    const legacyImport = migrateLegacyAttendanceDetail_();
+    PropertiesService.getScriptProperties().deleteProperty('attendance_details_backfilled_v1');
+    ensureAttendanceDetailsBackfilled_(getOrCreateSheet_(SHEET_NAMES.ATTENDANCE_DETAILS));
+    legacyImport.records.forEach(replaceAttendanceDetailsWithoutLock_);
+    Logger.log(
+      'Legacy AttendanceDetail import: ' + legacyImport.importedEntries +
+      ' employee rows imported; ' + legacyImport.skippedRows + ' rows skipped because timestamp did not match.'
+    );
+  } finally {
+    lock.releaseLock();
+  }
+  Logger.log('All sheets are ready.');
+}
+
 function seedDefaultAdmin_(usersSheet) {
   const now = new Date().toISOString();
   usersSheet.appendRow([
@@ -378,7 +404,7 @@ function handleGetDashboardData_(params) {
   const survey = filterByUserRole_(sheetToObjects_(SHEET_NAMES.SURVEY), user, 'survey').reverse();
   const monitoring = filterByUserRole_(sheetToObjects_(SHEET_NAMES.MONITORING), user, 'monitoring').reverse();
   const attendance = filterByUserRole_(
-    sheetToObjects_(SHEET_NAMES.ATTENDANCE, { parseJsonFields: ['rows'] }),
+    attendanceRecordsForDashboard_(),
     user,
     'attendance'
   ).reverse();
@@ -391,6 +417,51 @@ function handleGetDashboardData_(params) {
     attendance: attendance,
     projectMonitoring: projectMonitoring
   };
+}
+
+function attendanceRecordsForDashboard_() {
+  const records = sheetToObjects_(SHEET_NAMES.ATTENDANCE, { parseJsonFields: ['rows'] });
+  const recordsByTimestamp = new Map();
+  const recordsWithoutTimestamp = [];
+
+  records.forEach(record => {
+    const key = normalizeAttendanceTimestampKey_(record.timestamp);
+    if (!key) {
+      recordsWithoutTimestamp.push(record);
+      return;
+    }
+    if (!recordsByTimestamp.has(key)) recordsByTimestamp.set(key, record);
+  });
+
+  sheetToObjects_(SHEET_NAMES.ATTENDANCE_DETAILS).forEach(detail => {
+    const key = normalizeAttendanceTimestampKey_(detail.attendance_timestamp);
+    if (!key) return;
+
+    let record = recordsByTimestamp.get(key);
+    if (!record) {
+      record = { timestamp: key, rows: [] };
+      recordsByTimestamp.set(key, record);
+    }
+    if (!Array.isArray(record.rows)) record.rows = [];
+
+    ['date', 'pradesh', 'jilla', 'sthaaniya', 'office', 'time'].forEach(field => {
+      if (!record[field] && detail[field]) record[field] = detail[field];
+    });
+
+    const entry = {
+      category: detail.category || '',
+      rank: detail.rank || '',
+      symbol: detail.symbol || '',
+      name: detail.name || '',
+      extra: detail.extra || ''
+    };
+    if (!Object.keys(entry).some(field => String(entry[field]).trim())) return;
+    if (!record.rows.some(existing => existing && sameAttendanceDetail_(existing, entry))) {
+      record.rows.push(entry);
+    }
+  });
+
+  return Array.from(recordsByTimestamp.values()).concat(recordsWithoutTimestamp);
 }
 
 function filterByUserRole_(records, user, type) {
@@ -427,7 +498,13 @@ function handleFormSubmission_(params) {
   if (!params.timestamp) {
     params.timestamp = new Date().toISOString();
   }
-  const result = upsertRowByTimestamp_(sheetName, params, 'timestamp');
+  const submission = type === 'attendance'
+    ? Object.assign({}, params, { editTimestamp: params.editTimestamp || params.timestamp })
+    : params;
+  const result = upsertRowByTimestamp_(sheetName, submission, 'timestamp');
+  if (type === 'attendance') {
+    replaceAttendanceDetails_(Object.assign({}, params, { timestamp: result.timestamp }));
+  }
   appendAuditLog_(
     params.submittedBy || params.monitor_name || 'system',
     result.updated ? 'UPDATE_' + type.toUpperCase() : 'SUBMIT_' + type.toUpperCase(),
@@ -450,10 +527,241 @@ function handleDeleteRecord_(params) {
   }
   const deleted = deleteRowByField_(sheetName, 'timestamp', timestamp);
   if (deleted) {
+    if (type === 'attendance') deleteAttendanceDetails_(timestamp);
     appendAuditLog_('admin', 'DELETE_' + type.toUpperCase(), 'Deleted timestamp: ' + timestamp);
     return { status: 'success', message: 'रेकर्ड हटाइयो।' };
   }
   return { status: 'error', message: 'रेकर्ड फेला परेन।' };
+}
+
+function attendanceDetailRows_(record) {
+  let entries = record.rows;
+  if (typeof entries === 'string') {
+    try {
+      entries = JSON.parse(entries);
+    } catch (ignore) {
+      entries = [];
+    }
+  }
+  if (!Array.isArray(entries)) return [];
+
+  const timestamp = normalizeAttendanceTimestampKey_(record.timestamp);
+  return entries
+    .filter(entry => entry && typeof entry === 'object')
+    .filter(entry => [entry.category, entry.rank, entry.symbol, entry.name, entry.extra]
+      .some(value => String(value || '').trim()))
+    .map(entry => [
+      timestamp,
+      record.date || '',
+      record.pradesh || '',
+      record.jilla || '',
+      record.sthaaniya || '',
+      record.office || '',
+      record.time || '',
+      entry.category || '',
+      entry.rank || '',
+      entry.symbol || '',
+      entry.name || '',
+      entry.extra || ''
+    ]);
+}
+
+function ensureAttendanceDetailsBackfilled_(sheet) {
+  const properties = PropertiesService.getScriptProperties();
+  const migrationKey = 'attendance_details_backfilled_v1';
+  if (properties.getProperty(migrationKey) === 'true') return;
+
+  const values = sheet.getDataRange().getValues();
+  const headers = values[0].map(header => String(header || '').trim());
+  const timestampCol = headers.indexOf('attendance_timestamp');
+  if (timestampCol === -1) throw new Error('AttendanceDetails मा attendance_timestamp स्तम्भ भेटिएन।');
+
+  const existingTimestamps = new Set(
+    values.slice(1).map(row => normalizeAttendanceTimestampKey_(row[timestampCol])).filter(Boolean)
+  );
+  const oldRecords = sheetToObjects_(SHEET_NAMES.ATTENDANCE, { parseJsonFields: ['rows'] });
+  const rowsToAdd = oldRecords
+    .filter(record => !existingTimestamps.has(normalizeAttendanceTimestampKey_(record.timestamp)))
+    .flatMap(attendanceDetailRows_);
+
+  if (rowsToAdd.length) {
+    sheet.getRange(sheet.getLastRow() + 1, 1, rowsToAdd.length, rowsToAdd[0].length).setValues(rowsToAdd);
+  }
+  properties.setProperty(migrationKey, 'true');
+}
+
+function replaceAttendanceDetails_(record) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(25000);
+  try {
+    replaceAttendanceDetailsWithoutLock_(record);
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function replaceAttendanceDetailsWithoutLock_(record) {
+  const sheet = getOrCreateSheet_(SHEET_NAMES.ATTENDANCE_DETAILS);
+  ensureAttendanceDetailsBackfilled_(sheet);
+
+  const values = sheet.getDataRange().getValues();
+  const headers = values[0].map(header => String(header || '').trim());
+  const timestampCol = headers.indexOf('attendance_timestamp');
+  if (timestampCol === -1) throw new Error('AttendanceDetails मा attendance_timestamp स्तम्भ भेटिएन।');
+
+  const timestamp = normalizeAttendanceTimestampKey_(record.timestamp);
+  for (let row = values.length - 1; row >= 1; row--) {
+    if (normalizeAttendanceTimestampKey_(values[row][timestampCol]) === timestamp) {
+      sheet.deleteRow(row + 1);
+    }
+  }
+
+  const detailRows = attendanceDetailRows_(record);
+  if (detailRows.length) {
+    sheet.getRange(sheet.getLastRow() + 1, 1, detailRows.length, detailRows[0].length).setValues(detailRows);
+  }
+}
+
+function normalizeAttendanceTimestampKey_(value) {
+  if (value instanceof Date) return value.toISOString();
+  const text = String(value || '').trim();
+  if (!text) return '';
+  const parsed = new Date(text);
+  return isNaN(parsed.getTime()) ? text : parsed.toISOString();
+}
+
+function normalizeLegacyAttendanceHeader_(value) {
+  return String(value || '').replace(/^['"]|['"]$/g, '').trim().toLowerCase();
+}
+
+function sameAttendanceDetail_(left, right) {
+  return ['category', 'rank', 'symbol', 'name', 'extra'].every(key =>
+    String(left[key] || '').trim() === String(right[key] || '').trim()
+  );
+}
+
+function migrateLegacyAttendanceDetail_() {
+  const legacySheet = getSpreadsheet_().getSheetByName('AttendanceDetail');
+  if (!legacySheet || legacySheet.getLastRow() <= 1) {
+    return { records: [], importedEntries: 0, skippedRows: 0 };
+  }
+
+  const legacyValues = legacySheet.getDataRange().getValues();
+  const legacyHeaders = legacyValues[0].map(normalizeLegacyAttendanceHeader_);
+  const detailCols = {
+    timestamp: legacyHeaders.indexOf('timestamp'),
+    category: legacyHeaders.indexOf('category'),
+    rank: legacyHeaders.indexOf('rank'),
+    symbol: legacyHeaders.indexOf('symbol'),
+    name: legacyHeaders.indexOf('name'),
+    extra: legacyHeaders.indexOf('extra')
+  };
+  const missingHeaders = Object.keys(detailCols).filter(key => detailCols[key] === -1);
+  if (missingHeaders.length) {
+    throw new Error('AttendanceDetail मा आवश्यक column छुटेका छन्: ' + missingHeaders.join(', '));
+  }
+
+  const attendanceSheet = getOrCreateSheet_(SHEET_NAMES.ATTENDANCE);
+  const attendanceValues = attendanceSheet.getDataRange().getValues();
+  const attendanceHeaders = attendanceValues[0].map(normalizeLegacyAttendanceHeader_);
+  const timestampCol = attendanceHeaders.indexOf('timestamp');
+  if (timestampCol === -1) {
+    return { records: [], importedEntries: 0, skippedRows: legacyValues.length - 1 };
+  }
+
+  let rowsCol = attendanceHeaders.indexOf('rows');
+  if (rowsCol === -1) {
+    rowsCol = attendanceHeaders.length;
+    attendanceSheet.getRange(1, rowsCol + 1).setValue('rows').setFontWeight('bold');
+  }
+
+  const parents = new Map();
+  const ambiguousTimestamps = new Set();
+  for (let row = 1; row < attendanceValues.length; row++) {
+    const key = normalizeAttendanceTimestampKey_(attendanceValues[row][timestampCol]);
+    if (!key) continue;
+    if (parents.has(key)) {
+      ambiguousTimestamps.add(key);
+      continue;
+    }
+
+    let rows = attendanceValues[row][rowsCol];
+    if (typeof rows === 'string' && rows.trim()) {
+      try {
+        rows = JSON.parse(rows);
+      } catch (err) {
+        throw new Error('Attendance row ' + (row + 1) + ' को rows JSON पढ्न सकिएन।');
+      }
+    }
+    if (!Array.isArray(rows)) {
+      if (rows !== '' && rows !== null && rows !== undefined) {
+        throw new Error('Attendance row ' + (row + 1) + ' को rows array होइन।');
+      }
+      rows = [];
+    }
+
+    const record = {};
+    attendanceHeaders.forEach((header, col) => {
+      if (header) record[header] = attendanceValues[row][col];
+    });
+    record.timestamp = normalizeAttendanceTimestampKey_(attendanceValues[row][timestampCol]);
+    record.rows = rows;
+    parents.set(key, { rowNumber: row + 1, record: record, changed: false });
+  }
+
+  let importedEntries = 0;
+  let skippedRows = 0;
+  legacyValues.slice(1).forEach(detail => {
+    const timestamp = normalizeAttendanceTimestampKey_(detail[detailCols.timestamp]);
+    const parent = parents.get(timestamp);
+    if (!timestamp || !parent || ambiguousTimestamps.has(timestamp)) {
+      skippedRows++;
+      return;
+    }
+
+    const entry = {
+      category: String(detail[detailCols.category] || '').trim(),
+      rank: String(detail[detailCols.rank] || '').trim(),
+      symbol: String(detail[detailCols.symbol] || '').trim(),
+      name: String(detail[detailCols.name] || '').trim(),
+      extra: String(detail[detailCols.extra] || '').trim()
+    };
+    if (parent.record.rows.some(existing => sameAttendanceDetail_(existing, entry))) return;
+    parent.record.rows.push(entry);
+    parent.changed = true;
+    importedEntries++;
+  });
+
+  const changedParents = [];
+  parents.forEach(parent => {
+    if (!parent.changed) return;
+    attendanceSheet.getRange(parent.rowNumber, rowsCol + 1).setValue(JSON.stringify(parent.record.rows));
+    changedParents.push(parent.record);
+  });
+  return { records: changedParents, importedEntries: importedEntries, skippedRows: skippedRows };
+}
+
+function deleteAttendanceDetails_(timestamp) {
+  const sheet = getSpreadsheet_().getSheetByName(SHEET_NAMES.ATTENDANCE_DETAILS);
+  if (!sheet || sheet.getLastRow() <= 1) return;
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(25000);
+  try {
+    const values = sheet.getDataRange().getValues();
+    const headers = values[0].map(header => String(header || '').trim());
+    const timestampCol = headers.indexOf('attendance_timestamp');
+    if (timestampCol === -1) return;
+
+    const target = String(timestamp || '').trim();
+    for (let row = values.length - 1; row >= 1; row--) {
+      if (String(values[row][timestampCol] || '').trim() === target) {
+        sheet.deleteRow(row + 1);
+      }
+    }
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 /* ==================== SCHEDULE MONITORING ==================== */

@@ -83,6 +83,22 @@ function onUserAuthenticated(user) {
     showAppView(user);
 }
 
+function setMobileSidebarOpen(open) {
+    const sidebar = document.getElementById('appSidebar');
+    const backdrop = document.getElementById('sidebarBackdrop');
+    const toggle = document.getElementById('mobileSidebarToggle');
+
+    if (open) {
+        sidebar?.classList.remove('is-collapsed');
+    } else {
+        sidebar?.classList.toggle('is-collapsed', localStorage.getItem('nvc_sidebar_collapsed') === 'true');
+    }
+    sidebar?.classList.toggle('is-mobile-open', open);
+    backdrop?.classList.toggle('is-open', open);
+    toggle?.setAttribute('aria-expanded', String(open));
+    toggle?.setAttribute('aria-label', open ? 'साइडबार बन्द गर्नुहोस्' : 'साइडबार खोल्नुहोस्');
+}
+
 function applyRoleVisibility(user) {
     const role = String(user?.role || 'user').toLowerCase().trim();
     const isAdmin = isAdminRole(role);
@@ -93,7 +109,6 @@ function applyRoleVisibility(user) {
 
     const nameEl = document.getElementById('userNameDisplay');
     const roleEl = document.getElementById('userRoleDisplay');
-    const locEl = document.getElementById('userLocationDisplay');
 
     const roleLabel = isAdmin ? 'प्रशासक (Admin)'
         : role === 'province_admin' ? 'प्रदेश प्रशासक'
@@ -102,11 +117,6 @@ function applyRoleVisibility(user) {
 
     if (nameEl) nameEl.textContent = user.fullName || user.username || 'प्रयोगकर्ता';
     if (roleEl) roleEl.textContent = roleLabel;
-    if (locEl) {
-        const loc = user.localLevel || user.district || user.province || '';
-        locEl.textContent = loc;
-        locEl.style.display = loc ? 'block' : 'none';
-    }
 }
 
 export function switchAppTab(tabId) {
@@ -118,10 +128,7 @@ export function switchAppTab(tabId) {
     });
 
     // Close mobile sidebar after selection
-    const sidebar = document.getElementById('appSidebar');
-    const backdrop = document.getElementById('sidebarBackdrop');
-    sidebar?.classList.remove('is-mobile-open');
-    backdrop?.classList.remove('is-open');
+    setMobileSidebarOpen(false);
 
     if (tabId === 'dashboard-tab') {
         requestAnimationFrame(() => rerenderAllCharts());
@@ -167,16 +174,14 @@ function initShellControls() {
     });
 
     // Mobile drawer
-    const mobileBtn = document.getElementById('mobileMenuBtn');
     const closeMobileBtn = document.getElementById('closeMobileMenuBtn');
     const backdrop = document.getElementById('sidebarBackdrop');
-    const toggleMobile = (open) => {
-        sidebar?.classList.toggle('is-mobile-open', open);
-        backdrop?.classList.toggle('is-open', open);
-    };
-    mobileBtn?.addEventListener('click', () => toggleMobile(true));
-    closeMobileBtn?.addEventListener('click', () => toggleMobile(false));
-    backdrop?.addEventListener('click', () => toggleMobile(false));
+    const mobileToggle = document.getElementById('mobileSidebarToggle');
+    mobileToggle?.addEventListener('click', () => {
+        setMobileSidebarOpen(!sidebar?.classList.contains('is-mobile-open'));
+    });
+    closeMobileBtn?.addEventListener('click', () => setMobileSidebarOpen(false));
+    backdrop?.addEventListener('click', () => setMobileSidebarOpen(false));
 
     // Header Actions
     document.getElementById('headerDarkToggle')?.addEventListener('click', () => {

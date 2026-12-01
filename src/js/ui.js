@@ -215,6 +215,7 @@ export function saveAppSettings(triggerRefresh = true) {
 export function applyAppSettings(triggerRefresh = true) {
     const isDark = Boolean(appSettings.darkMode);
     document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    document.documentElement.setAttribute('data-color-theme', appSettings.theme || 'default');
     document.body.classList.toggle('dark-mode', isDark);
 
     const headerDarkBtn = document.getElementById('headerDarkToggle');

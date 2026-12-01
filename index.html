@@ -96,6 +96,9 @@
     <!-- ==================== WORKSPACE SHELL ==================== -->
     <div id="app-view" class="app-shell" style="display:none;">
         <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+        <button type="button" id="mobileSidebarToggle" class="mobile-sidebar-toggle" aria-label="साइडबार खोल्नुहोस्" aria-controls="appSidebar" aria-expanded="false">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
 
         <aside id="appSidebar" class="app-sidebar">
             <div class="sidebar-brand">
@@ -168,9 +171,6 @@
                     <button type="button" id="desktopSidebarToggle" class="icon-btn-header" aria-label="साइडबार सानो/ठूलो बनाउनुहोस्" title="साइडबार">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
                     </button>
-                    <button type="button" id="mobileMenuBtn" class="icon-btn-header mobile-menu-btn" aria-label="मेनु खोल्नुहोस्">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-                    </button>
                     <div class="header-title-wrap">
                         <h1>राष्ट्रिय सतर्कता केन्द्र</h1>
                         <span class="header-subtitle">• अनुगमन र सेवाग्राही सर्वेक्षण</span>
@@ -194,7 +194,6 @@
                     <div class="header-user">
                         <div id="userNameDisplay" class="header-user-name">—</div>
                         <div id="userRoleDisplay" class="header-user-role">—</div>
-                        <div id="userLocationDisplay" class="header-user-role" style="display:none;"></div>
                     </div>
                     <img src="/assets/aistudio/nepal-flag_1f6c54c3.gif" alt="नेपालको झण्डा" class="header-flag" />
                 </div>
@@ -212,7 +211,7 @@
                             <button type="button" class="dash-view-btn" data-view="project-monitoring">आयोजना अनुगमन</button>
                         </div>
                         <div class="dash-actions">
-                            <button type="button" id="toggleFiltersBtn" class="btn btn-secondary btn-sm is-active">फिल्टरहरू</button>
+                            <button type="button" id="toggleFiltersBtn" class="btn btn-secondary btn-sm is-active" aria-controls="dashboardFilterBody" aria-expanded="true">फिल्टर लुकाउनुहोस्</button>
                             <button type="button" id="openStatusSummaryBtn" class="btn btn-secondary btn-sm">संक्षिप्त स्थिति</button>
                             <button type="button" id="openAiSummaryBtn" class="btn btn-primary btn-sm">AI सारांश</button>
                             <button type="button" id="exportCsvBtn" class="btn btn-secondary btn-sm">CSV / Excel</button>
@@ -224,11 +223,11 @@
                     <div id="dashboardFilterCard" class="card">
                         <div class="card-header" style="margin-bottom:8px;">
                             <div>
-                                <h3 class="card-title">बहु-आयामिक तथ्याङ्क फिल्टर</h3>
+                                <h3 class="card-title">तथ्याङ्क फिल्टर</h3>
                                 <span class="card-sub">आर्थिक वर्ष, मिति, भूगोल वा कार्यालय अनुसार छान्नुहोस्</span>
                             </div>
                             <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-                                <select id="themeSelector" style="width:auto;" aria-label="रङ थिम">
+                                <select id="themeSelector" style="width:auto;" aria-label="ड्यासबोर्ड थिम">
                                     <option value="default">डिफल्ट थिम</option>
                                     <option value="ocean">ओसन थिम</option>
                                     <option value="modern">मोडर्न थिम</option>
@@ -302,11 +301,15 @@
                                 <label for="filterAttendanceCategory">कर्मचारी स्थिति</label>
                                 <select id="filterAttendanceCategory">
                                     <option value="">सबै</option>
-                                    <option value="अनुपस्थित">अनुपस्थित</option>
-                                    <option value="पोशाक नलगाएका">पोशाक नलगाएका</option>
-                                    <option value="ढिला आउने">ढिला आउने</option>
-                                    <option value="बिदा / काज">बिदा / काज</option>
+                                    <option value="अनुपस्थित/ढिला">अनुपस्थित/ढिला</option>
+                                    <option value="अघिल्लो मितिमा अनुपस्थित">अघिल्लो मितिमा अनुपस्थित</option>
+                                    <option value="कार्यकक्षमा नभेटिएको">कार्यकक्षमा नभेटिएको</option>
+                                    <option value="तोकिएको पोशाक नलगाएको">तोकिएको पोशाक नलगाएको</option>
                                 </select>
+                            </div>
+                            <div class="filter-field filter-domain-only" data-domain="attendance" style="display:none;">
+                                <label for="filterAttendanceEmployeeName">कर्मचारीको नाम</label>
+                                <input type="search" id="filterAttendanceEmployeeName" placeholder="कर्मचारीको नाम लेख्नुहोस्" />
                             </div>
                             <div class="filter-field filter-domain-only" data-domain="project-monitoring" style="display:none;">
                                 <label for="filterProjectProgress">भौतिक प्रगति</label>
@@ -418,6 +421,7 @@
                             <div class="card" style="margin-bottom:0;">
                                 <div class="card-header">
                                     <h3 class="card-title">कार्यालय भौतिक तथा सेवाग्राही सुविधा</h3>
+                                    <select id="monitoringFacilitySelector" aria-label="सेवाग्राही सुविधा छान्नुहोस्" style="width:auto; max-width:270px;"></select>
                                     <button type="button" class="btn btn-secondary btn-sm" data-cycle-chart="monitoringFacilitiesChart">प्रकार</button>
                                 </div>
                                 <div class="chart-box"><canvas id="monitoringFacilitiesChart"></canvas></div>
@@ -1107,7 +1111,7 @@
                     <div class="card" style="max-width:720px;">
                         <div class="card-header"><h3 class="card-title">प्रणाली सेटिङ्गस्</h3></div>
                         <div class="field-group">
-                            <label for="settingsThemeSelect">चार्ट रङ थिम</label>
+                            <label for="settingsThemeSelect">ड्यासबोर्ड र चार्ट थिम</label>
                             <select id="settingsThemeSelect">
                                 <option value="default">डिफल्ट थिम</option>
                                 <option value="ocean">ओसन थिम</option>

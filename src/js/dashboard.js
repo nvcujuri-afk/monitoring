@@ -14,7 +14,7 @@ import {
 } from './nepali-calendar.js';
 import {
     appState, STORAGE_KEYS, requestAppsScript, shouldShowRecordForCurrentUser,
-    isCountableAttendanceEntry, normalizeProvinceValue
+    isCountableAttendanceEntry, normalizeAttendanceCategory, normalizeProvinceValue
 } from './api.js';
 import {
     renderChart, rerenderAllCharts, cycleChartType
@@ -49,23 +49,26 @@ const MONITORING_QUESTIONS = {
     m_q3: '३. शाखागत व्यवस्था, कोठा नं. र नामावली',
     m_q4: '४. नागरिक बडापत्रमा क्षतिपूर्ति व्यवस्था',
     m_q5: '५. मध्यस्थकर्ताको प्रवेश',
-    m_q6: '६. वेवसाईटमा upload र update',
-    m_q7: '७. सूचनाको हक स्वतः प्रकाशन',
-    m_q8: '८. जानकारी पाउने माध्यमको अवलम्बन',
+    m_q6: '६. बडापत्र वेबसाइटमा upload र update',
+    m_q7: '७. सूचनाको हक स्वतः प्रकाशन (३/३ महिनामा)',
+    m_q8: '८. स्वतः जानकारी पाउने माध्यमको अवलम्बन',
     m_q9: '९. हाजिरीको अवस्था',
-    m_q10: '१०. कर्मचारी कार्यकक्षमा रहेको',
+    m_q10: '१०. कर्मचारीहरू कार्यकक्षमा रहेको',
     m_q11: '११. सूचना पाटी',
-    m_q12: '१२. कार्यालय सरसफाइको अवस्था',
-    f_1: 'सुविधा: सहायता कक्ष',
-    f_2: 'सुविधा: अपाङ्गमैत्री',
-    f_3: 'सुविधा: प्रतिक्षालय',
-    f_4: 'सुविधा: शौचालय',
-    f_5: 'सुविधा: खानेपानी',
-    f_6: 'सुविधा: स्तनपान कक्ष',
-    f_7: 'सुविधा: धुम्रपान निषेध',
-    f_8: 'सुविधा: चमेना गृह',
-    f_9: 'सुविधा: उजुरी पेटिका',
-    f_10: 'सुविधा: Website/Social Media'
+    m_q12: '१२. कार्यालयको सरसफाइको अवस्था'
+};
+
+const MONITORING_FACILITIES = {
+    f_1: 'सेवाग्राही सहायता कक्ष (Help Desk)',
+    f_2: 'अपाङ्गमैत्री कार्यस्थल',
+    f_3: 'प्रतिक्षालय',
+    f_4: 'शौचालय (महिला/पुरुष)',
+    f_5: 'खानेपानीको उचित व्यवस्था',
+    f_6: 'स्तनपान कक्ष/स्थान',
+    f_7: 'धुम्रपान निषेध संकेत',
+    f_8: 'चमेना गृह',
+    f_9: 'उजुरी पेटिका',
+    f_10: 'Website, Social Media'
 };
 
 export function initDashboard() {
@@ -124,14 +127,14 @@ function initFilterBar() {
         applyDashboardFilters();
     });
 
-    ['filterFromDate', 'filterToDate', 'filterOffice', 'filterGender', 'filterMonitor', 'filterAttendanceCategory', 'filterProjectProgress'].forEach(id => {
+    ['filterFromDate', 'filterToDate', 'filterOffice', 'filterGender', 'filterMonitor', 'filterAttendanceCategory', 'filterAttendanceEmployeeName', 'filterProjectProgress'].forEach(id => {
         const el = document.getElementById(id);
         el?.addEventListener('change', applyDashboardFilters);
         el?.addEventListener('input', applyDashboardFilters);
     });
 
     document.getElementById('clearFiltersBtn')?.addEventListener('click', () => {
-        ['filterFy', 'filterFromDate', 'filterToDate', 'filterProvince', 'filterDistrict', 'filterLocal', 'filterOffice', 'filterGender', 'filterMonitor', 'filterAttendanceCategory', 'filterProjectProgress'].forEach(id => {
+        ['filterFy', 'filterFromDate', 'filterToDate', 'filterProvince', 'filterDistrict', 'filterLocal', 'filterOffice', 'filterGender', 'filterMonitor', 'filterAttendanceCategory', 'filterAttendanceEmployeeName', 'filterProjectProgress'].forEach(id => {
             const el = document.getElementById(id);
             if (el) el.value = '';
         });
@@ -144,11 +147,13 @@ function initFilterBar() {
     const toggleBtn = document.getElementById('toggleFiltersBtn');
     const filterBody = document.getElementById('dashboardFilterBody');
     if (toggleBtn && filterBody) {
-        toggleBtn.onclick = () => {
-            const hidden = filterBody.style.display === 'none';
-            filterBody.style.display = hidden ? 'grid' : 'none';
-            toggleBtn.classList.toggle('is-active', hidden);
-        };
+        toggleBtn.addEventListener('click', () => {
+            const expanded = filterBody.style.display === 'none';
+            filterBody.style.display = expanded ? '' : 'none';
+            toggleBtn.classList.toggle('is-active', expanded);
+            toggleBtn.setAttribute('aria-expanded', String(expanded));
+            toggleBtn.textContent = expanded ? 'फिल्टर लुकाउनुहोस्' : 'फिल्टर देखाउनुहोस्';
+        });
     }
 }
 
@@ -207,6 +212,13 @@ function initControlsAndExports() {
             appState.monitoringSelectedField = monSelect.value;
             renderMonitoringCharts();
         });
+    }
+
+    const facilitySelect = document.getElementById('monitoringFacilitySelector');
+    if (facilitySelect) {
+        facilitySelect.innerHTML = Object.entries(MONITORING_FACILITIES)
+            .map(([key, label]) => `<option value="${key}">${label}</option>`).join('');
+        facilitySelect.addEventListener('change', renderMonitoringCharts);
     }
 
     document.getElementById('tableSearchInput')?.addEventListener('input', () => {
@@ -298,7 +310,12 @@ function matchesCommonFilters(rec, type) {
         const fCat = document.getElementById('filterAttendanceCategory')?.value || '';
         if (fCat) {
             const rows = Array.isArray(rec.rows) ? rec.rows : [];
-            if (!rows.some(r => r.category === fCat)) return false;
+            if (!rows.some(r => normalizeAttendanceCategory(r.category) === fCat)) return false;
+        }
+        const fEmployeeName = (document.getElementById('filterAttendanceEmployeeName')?.value || '').trim().toLowerCase();
+        if (fEmployeeName) {
+            const rows = Array.isArray(rec.rows) ? rec.rows : [];
+            if (!rows.some(r => String(r.name || '').toLowerCase().includes(fEmployeeName))) return false;
         }
     }
     if (type === 'project-monitoring') {
@@ -715,19 +732,19 @@ function renderMonitoringCharts() {
     });
 
     // Facilities positive ratio
-    const facLabels = ['सहायता कक्ष', 'अपाङ्गमैत्री', 'प्रतिक्षालय', 'शौचालय', 'खानेपानी', 'स्तनपान', 'उजुरी पेटिका', 'वेबसाइट'];
-    const facKeys = ['f_1', 'f_2', 'f_3', 'f_4', 'f_5', 'f_6', 'f_9', 'f_10'];
-    const facYes = facKeys.map(k => data.filter(r => r[k] === 'छ' || r[k] === 'अध्यावधिक').length);
-    const facNo = facKeys.map(k => data.filter(r => r[k] === 'छैन').length);
+    const facilityField = document.getElementById('monitoringFacilitySelector')?.value || 'f_1';
+    const facilityName = MONITORING_FACILITIES[facilityField] || MONITORING_FACILITIES.f_1;
+    const facilityOptions = facilityField === 'f_10'
+        ? ['अध्यावधिक', 'छैन', 'सामान्य']
+        : ['छ', 'छैन', 'सामान्य'];
+    const facilityCounts = facilityOptions.map(option =>
+        data.filter(record => String(record[facilityField] || '').trim() === option).length
+    );
 
     renderChart('monitoringFacilitiesChart', {
         type: appState.globalChartType === 'auto' ? 'bar' : getForcedType('bar'),
-        labels: facLabels,
-        stacked: true,
-        datasets: [
-            { label: 'उपलब्ध / अध्यावधिक', data: facYes, color: '#16a34a' },
-            { label: 'छैन', data: facNo, color: '#dc2626' }
-        ],
+        labels: facilityOptions,
+        datasets: [{ label: facilityName, data: facilityCounts }],
         displayMode: appState.chartDisplayMode
     });
 }
@@ -813,14 +830,19 @@ function renderAttendanceDashboard() {
     const workingStaff = data.reduce((acc, r) => acc + Number(r.working_staff || 0), 0);
     const vacantStaff = data.reduce((acc, r) => acc + Number(r.vacant_staff || 0), 0);
 
-    const categoryCounts = { 'अनुपस्थित': 0, 'पोशाक नलगाएका': 0, 'ढिला आउने': 0, 'बिदा / काज': 0 };
+    const categoryCounts = {
+        'अनुपस्थित/ढिला': 0,
+        'अघिल्लो मितिमा अनुपस्थित': 0,
+        'कार्यकक्षमा नभेटिएको': 0,
+        'तोकिएको पोशाक नलगाएको': 0
+    };
     let totalFlagged = 0;
     data.forEach(r => {
         const rows = Array.isArray(r.rows) ? r.rows.filter(isCountableAttendanceEntry) : [];
         rows.forEach(row => {
             totalFlagged++;
-            const cat = row.category || 'अनुपस्थित';
-            categoryCounts[cat] = (categoryCounts[cat] || 0) + 1;
+            const cat = row.category ? normalizeAttendanceCategory(row.category) : 'अनुपस्थित/ढिला';
+            if (Object.prototype.hasOwnProperty.call(categoryCounts, cat)) categoryCounts[cat]++;
         });
     });
 
@@ -833,19 +855,34 @@ function renderAttendanceDashboard() {
                 <div class="kpi-sub">कार्यालय भ्रमण संख्या</div>
             </div>
             <div class="kpi-card kpi-info">
-                <div class="kpi-label">कुल दरबन्दी / कार्यरत</div>
+                <div class="kpi-label">कार्यरत / कुल दरबन्दी</div>
                 <div class="kpi-value mono-num">${toNepaliDigits(workingStaff)} / ${toNepaliDigits(totalStaff)}</div>
                 <div class="kpi-sub">रिक्त संख्या: ${toNepaliDigits(vacantStaff)}</div>
             </div>
             <div class="kpi-card ${totalFlagged > 0 ? 'kpi-danger' : 'kpi-success'}">
-                <div class="kpi-label">अनुपस्थित / पोशाक पालना नगरेका</div>
+                <div class="kpi-label">कुल अपरिपालना कर्मचारी</div>
                 <div class="kpi-value mono-num">${toNepaliDigits(totalFlagged)}</div>
-                <div class="kpi-sub">अनुपस्थित: ${toNepaliDigits(categoryCounts['अनुपस्थित'] || 0)}</div>
+                <div class="kpi-sub">सबै प्रकारका अपरिपालना</div>
             </div>
             <div class="kpi-card">
-                <div class="kpi-label">पोशाक नलगाएका कर्मचारी</div>
-                <div class="kpi-value mono-num">${toNepaliDigits(categoryCounts['पोशाक नलगाएका'] || 0)}</div>
-                <div class="kpi-sub">ढिला आउने: ${toNepaliDigits(categoryCounts['ढिला आउने'] || 0)}</div>
+                <div class="kpi-label">अनुपस्थित/ढिला</div>
+                <div class="kpi-value mono-num">${toNepaliDigits(categoryCounts['अनुपस्थित/ढिला'])}</div>
+                <div class="kpi-sub">अनुगमन मितिमा अनुपस्थित/ढिला आउने</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">अघिल्लो मितिमा अनुपस्थित</div>
+                <div class="kpi-value mono-num">${toNepaliDigits(categoryCounts['अघिल्लो मितिमा अनुपस्थित'])}</div>
+                <div class="kpi-sub">अघिल्लो मितिमा अनुपस्थित/ढिला</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">कार्यकक्षमा नभेटिएको</div>
+                <div class="kpi-value mono-num">${toNepaliDigits(categoryCounts['कार्यकक्षमा नभेटिएको'])}</div>
+                <div class="kpi-sub">हाजिर भई कार्यकक्षमा नभेटिएको</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">तोकिएको पोशाक नलगाएको</div>
+                <div class="kpi-value mono-num">${toNepaliDigits(categoryCounts['तोकिएको पोशाक नलगाएको'])}</div>
+                <div class="kpi-sub">तोकिएको पोशाक नलगाएको</div>
             </div>
         `;
     }
@@ -1108,7 +1145,7 @@ function openRecordDetailModal(timestamp, type) {
                 <table class="data-table">
                     <thead><tr><th>प्रकार</th><th>पद</th><th>संकेत नं.</th><th>नाम</th><th>कैफियत</th></tr></thead>
                     <tbody>
-                        ${record.rows.map(r => `<tr><td>${escapeHtml(r.category)}</td><td>${escapeHtml(r.rank)}</td><td>${escapeHtml(r.symbol)}</td><td>${escapeHtml(r.name)}</td><td>${escapeHtml(r.extra)}</td></tr>`).join('')}
+                        ${record.rows.map(r => `<tr><td>${escapeHtml(normalizeAttendanceCategory(r.category) || '—')}</td><td>${escapeHtml(r.rank)}</td><td>${escapeHtml(r.symbol)}</td><td>${escapeHtml(r.name)}</td><td>${escapeHtml(r.extra)}</td></tr>`).join('')}
                     </tbody>
                 </table>
             `;

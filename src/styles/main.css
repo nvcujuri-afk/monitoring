@@ -80,6 +80,61 @@
     --shadow-lg: 0 22px 48px rgba(0, 0, 0, 0.5);
 }
 
+:root[data-color-theme="ocean"] {
+    --accent: #0369a1;
+    --accent-hover: #075985;
+    --accent-soft: #e0f2fe;
+    --bg-sidebar-active: #0369a1;
+}
+
+:root[data-color-theme="modern"] {
+    --accent: #6d28d9;
+    --accent-hover: #5b21b6;
+    --accent-soft: #ede9fe;
+    --bg-sidebar-active: #6d28d9;
+}
+
+:root[data-color-theme="forest"] {
+    --accent: #15803d;
+    --accent-hover: #166534;
+    --accent-soft: #dcfce7;
+    --bg-sidebar-active: #15803d;
+}
+
+:root[data-color-theme="sunset"] {
+    --accent: #c2410c;
+    --accent-hover: #9a3412;
+    --accent-soft: #ffedd5;
+    --bg-sidebar-active: #c2410c;
+}
+
+:root[data-color-theme="vibrant"] {
+    --accent: #be185d;
+    --accent-hover: #9d174d;
+    --accent-soft: #fce7f3;
+    --bg-sidebar-active: #be185d;
+}
+
+:root[data-theme="dark"][data-color-theme="ocean"] {
+    --accent-soft: rgba(14, 165, 233, 0.16);
+}
+
+:root[data-theme="dark"][data-color-theme="modern"] {
+    --accent-soft: rgba(139, 92, 246, 0.18);
+}
+
+:root[data-theme="dark"][data-color-theme="forest"] {
+    --accent-soft: rgba(34, 197, 94, 0.16);
+}
+
+:root[data-theme="dark"][data-color-theme="sunset"] {
+    --accent-soft: rgba(249, 115, 22, 0.16);
+}
+
+:root[data-theme="dark"][data-color-theme="vibrant"] {
+    --accent-soft: rgba(236, 72, 153, 0.16);
+}
+
 *, *::before, *::after {
     box-sizing: border-box;
 }
@@ -387,6 +442,26 @@ textarea:focus {
 }
 .sidebar-backdrop.is-open { display: block; }
 
+.mobile-sidebar-toggle {
+    display: none;
+    position: fixed;
+    top: 50%;
+    left: 0;
+    z-index: 45;
+    width: 42px;
+    height: 48px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border);
+    border-left: 0;
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+    background: var(--bg-surface);
+    color: var(--accent);
+    box-shadow: var(--shadow-md);
+    cursor: pointer;
+    transform: translateY(-50%);
+}
+
 .app-sidebar {
     width: var(--sidebar-w);
     flex-shrink: 0;
@@ -543,8 +618,6 @@ textarea:focus {
     color: var(--text-muted);
     white-space: nowrap;
 }
-
-.mobile-menu-btn { display: none; }
 
 .header-clock {
     text-align: right;
@@ -1145,9 +1218,24 @@ textarea:focus {
 }
 .form-table th { background: var(--bg-subtle); font-weight: 700; }
 .form-label-cell {
-    width: 34%;
+    width: 25%;
     font-weight: 600;
     background: var(--bg-subtle);
+}
+
+#surveyForm .form-table,
+#monitoringForm .form-table,
+#attendanceForm .form-table,
+#projectMonitoringForm > .form-table:first-of-type {
+    table-layout: fixed;
+}
+
+#surveyForm .form-label-cell,
+#monitoringForm .form-label-cell,
+#attendanceForm .form-label-cell,
+#projectMonitoringForm > .form-table:first-of-type .form-label-cell {
+    width: 25%;
+    overflow-wrap: break-word;
 }
 
 .radio-group,
@@ -1181,6 +1269,7 @@ textarea:focus {
 .voice-input-wrapper > input,
 .voice-input-wrapper > textarea {
     flex: 1;
+    min-width: 0;
 }
 .voice-btn,
 .clear-btn {
@@ -1416,11 +1505,72 @@ textarea:focus {
         transform: translateX(-100%);
     }
     .app-sidebar.is-mobile-open { transform: translateX(0); }
-    .mobile-menu-btn { display: inline-flex; }
     .mobile-close-btn { display: inline-flex; }
+    .mobile-sidebar-toggle { display: inline-flex; }
     #desktopSidebarToggle { display: none; }
     .header-clock, .header-flag, .header-subtitle { display: none; }
     .form-label-cell { width: auto; }
+}
+
+@media (max-width: 640px) {
+    #surveyForm .form-table,
+    #monitoringForm .form-table,
+    #attendanceForm .form-table,
+    #projectMonitoringForm > .form-table:first-of-type {
+        display: block;
+        width: 100%;
+    }
+
+    #surveyForm .form-table tbody,
+    #monitoringForm .form-table tbody,
+    #attendanceForm .form-table tbody,
+    #projectMonitoringForm > .form-table:first-of-type tbody {
+        display: block;
+    }
+
+    #surveyForm .form-table tr,
+    #monitoringForm .form-table tr,
+    #attendanceForm .form-table tr,
+    #projectMonitoringForm > .form-table:first-of-type tr {
+        display: grid;
+        grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+        margin-bottom: 8px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        overflow: hidden;
+    }
+
+    #surveyForm .form-table td,
+    #monitoringForm .form-table td,
+    #attendanceForm .form-table td,
+    #projectMonitoringForm > .form-table:first-of-type td {
+        display: block;
+        width: auto;
+        min-width: 0;
+        border: 0;
+    }
+
+    #surveyForm .form-table td.form-label-cell,
+    #monitoringForm .form-table td.form-label-cell,
+    #attendanceForm .form-table td.form-label-cell,
+    #projectMonitoringForm > .form-table:first-of-type td.form-label-cell {
+        width: auto;
+        border-right: 1px solid var(--border);
+    }
+
+    #surveyForm .form-table td:nth-child(n+3),
+    #monitoringForm .form-table td:nth-child(n+3),
+    #attendanceForm .form-table td:nth-child(n+3),
+    #projectMonitoringForm > .form-table:first-of-type td:nth-child(n+3) {
+        border-top: 1px solid var(--border);
+    }
+
+    #surveyForm .form-table td[colspan],
+    #monitoringForm .form-table td[colspan],
+    #attendanceForm .form-table td[colspan],
+    #projectMonitoringForm > .form-table:first-of-type td[colspan] {
+        grid-column: 2;
+    }
 }
 
 /* ==================== PRINT STYLESHEET ==================== */

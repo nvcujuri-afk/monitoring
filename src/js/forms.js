@@ -14,7 +14,7 @@ import {
 import {
     appState, requestAppsScript, addToPendingSync, saveDashboardCache,
     fetchAllDashboardData, fetchSchedules, shouldShowRecordForCurrentUser,
-    isAdminRole, getCurrentUserSession
+    isAdminRole, getCurrentUserSession, normalizeAttendanceCategory
 } from './api.js';
 import {
     icon, escapeHtml, showToast, showLoading, hideLoading,
@@ -336,10 +336,10 @@ export function addAttendanceRow(prefill = {}) {
     tr.innerHTML = `
         <td>
             <select class="form-control att-row-cat">
-                <option value="अनुपस्थित">अनुपस्थित</option>
-                <option value="पोशाक नलगाएका">पोशाक नलगाएका</option>
-                <option value="ढिला आउने">ढिला आउने</option>
-                <option value="बिदा / काज">बिदा / काज</option>
+                <option value="अनुपस्थित/ढिला">अनुपस्थित/ढिला</option>
+                <option value="अघिल्लो मितिमा अनुपस्थित">अघिल्लो मितिमा अनुपस्थित</option>
+                <option value="कार्यकक्षमा नभेटिएको">कार्यकक्षमा नभेटिएको</option>
+                <option value="तोकिएको पोशाक नलगाएको">तोकिएको पोशाक नलगाएको</option>
             </select>
         </td>
         <td><input type="text" class="form-control att-row-rank" placeholder="पद" value="${escapeHtml(prefill.rank || '')}"></td>
@@ -350,7 +350,7 @@ export function addAttendanceRow(prefill = {}) {
             <button type="button" class="btn btn-danger btn-sm remove-att-row" aria-label="हटाउनुहोस्">${icon('trash', 14)}</button>
         </td>
     `;
-    if (prefill.category) tr.querySelector('.att-row-cat').value = prefill.category;
+    if (prefill.category) tr.querySelector('.att-row-cat').value = normalizeAttendanceCategory(prefill.category);
     tr.querySelector('.remove-att-row').onclick = () => {
         if (tbody.children.length > 1) tr.remove();
         else {
@@ -520,8 +520,12 @@ async function submitFormWithOfflineFallback(payload, onLocalUpdate) {
     try {
         if (!navigator.onLine) throw new Error('offline');
         const res = await requestAppsScript(payload, { timeoutMs: 30000 });
-        if (res && res.status === 'error' && res.raw?.startsWith('Error')) {
-            throw new Error(res.raw);
+        if (res?.status === 'error') {
+            showToast(res.message || 'Google Sheet मा तथ्याङ्क सुरक्षित गर्न सकिएन।', 'error');
+            return;
+        }
+        if (!res || res.status !== 'success') {
+            throw new Error('Google Sheet बाट मान्य प्रतिक्रिया प्राप्त भएन।');
         }
         onLocalUpdate();
         saveDashboardCache();

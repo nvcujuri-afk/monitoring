@@ -6,8 +6,8 @@
 import { PROVINCE, getVal, findProvinceIdByNameOrId } from './metadata.js';
 import { showToast } from './ui.js';
 
-export const DATA_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxDiQw9gkKzPV2tJSxNnmONdMv2efxUrgalX-baGkpxrRfm8cDf3Y_hxN_tvQIB08jM/exec';
-export const AUTH_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwdJoqszo8rgNY-V2yiUIXndB5TeTIPabBT0D-EWKANZ-d9_3y-snblclYVvpuRQmBx/exec';
+export const DATA_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz40byrKkc4Q0sdydfRCoYKdrHCpzpxWTjQvTcEkiPZo_WhBqUzeaW_Wr18ksi1_PhZ/exec';
+export const AUTH_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz40byrKkc4Q0sdydfRCoYKdrHCpzpxWTjQvTcEkiPZo_WhBqUzeaW_Wr18ksi1_PhZ/exec';
 
 export function getDataScriptUrl() {
     const custom = localStorage.getItem('nvc_data_script_url') || '';
@@ -167,6 +167,24 @@ export function isCountableAttendanceEntry(row) {
     const name = String(row.name || '').trim();
     const hasVal = v => v !== '' && v !== '0' && v !== '-' && v !== 'छैन';
     return hasVal(rank) || hasVal(symbol) || hasVal(name);
+}
+
+export function normalizeAttendanceCategory(category) {
+    const value = String(category || '').trim();
+    const aliases = {
+        'अनुपस्थित': 'अनुपस्थित/ढिला',
+        'ढिला आउने': 'अनुपस्थित/ढिला',
+        'अनुपस्थित/ढिला आउने': 'अनुपस्थित/ढिला',
+        'अनुगमन मितिमा अनुपस्थित/ढिला': 'अनुपस्थित/ढिला',
+        'अनुगमन मितिमा अनुपस्थित/ढिला आउने': 'अनुपस्थित/ढिला',
+        'अघिल्लो मितिमा अनुपस्थित/ढिला': 'अघिल्लो मितिमा अनुपस्थित',
+        'अघिल्लो मितिमा अनुपस्थित/ढिला आउने': 'अघिल्लो मितिमा अनुपस्थित',
+        'हाजिर भई कार्यकक्षमा नभेटिएको': 'कार्यकक्षमा नभेटिएको',
+        'पोशाक नलगाएका': 'तोकिएको पोशाक नलगाएको',
+        'बिदा / काज': '',
+        'अन्य': ''
+    };
+    return Object.prototype.hasOwnProperty.call(aliases, value) ? aliases[value] : value;
 }
 
 export function normalizeMonitoringRecord(rec) {

@@ -1,0 +1,1278 @@
+<!doctype html>
+<html lang="ne">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>राष्ट्रिय सतर्कता केन्द्र - अनुगमन र सेवाग्राही सर्वेक्षण</title>
+    <meta name="description" content="राष्ट्रिय सतर्कता केन्द्रको कार्यालय अनुगमन, समय तथा पोशाक अनुगमन, विकास निर्माण आयोजना अनुगमन र सेवाग्राही सर्वेक्षण प्रणाली।" />
+    <meta property="og:title" content="राष्ट्रिय सतर्कता केन्द्र - अनुगमन र सेवाग्राही सर्वेक्षण" />
+    <meta property="og:description" content="राष्ट्रिय सतर्कता केन्द्रको कार्यालय अनुगमन र सेवाग्राही सर्वेक्षण प्रणाली।" />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/png" href="/assets/aistudio/coa_0c66b786.png" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Mukta:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/src/styles/main.css" />
+</head>
+<body>
+
+    <!-- ==================== AUTHENTICATION VIEW ==================== -->
+    <section id="auth-view" class="auth-shell" style="display:none;">
+        <div class="auth-hero">
+            <div class="auth-hero-top">
+                <div class="auth-crest">
+                    <img src="/assets/aistudio/coa_0c66b786.png" alt="नेपालको निशान छाप" />
+                    <div>
+                        <div style="font-size:0.86rem; opacity:0.85;">नेपाल सरकार</div>
+                        <strong style="font-size:1.12rem;">राष्ट्रिय सतर्कता केन्द्र</strong>
+                    </div>
+                </div>
+                <img src="/assets/aistudio/nepal-flag_1f6c54c3.gif" alt="नेपालको झण्डा" class="auth-flag" />
+            </div>
+
+            <div class="auth-hero-body">
+                <span class="auth-kicker">सुशासन • पारदर्शिता • जवाफदेहिता</span>
+                <h1>एकीकृत अनुगमन तथा सेवाग्राही सर्वेक्षण प्रणाली</h1>
+                <p>सार्वजनिक सेवा प्रवाह, नागरिक बडापत्र अनुपालना, कर्मचारी समय/पोशाक अनुगमन र विकास निर्माण आयोजनाको वास्तविक-समय तथ्याङ्क व्यवस्थापन।</p>
+            </div>
+
+            <div class="auth-hero-metrics">
+                <div class="auth-hero-metric">
+                    <strong>७ प्रदेश • ७७ जिल्ला</strong>
+                    <span>७५३ स्थानीय तह समेटिएको</span>
+                </div>
+                <div class="auth-hero-metric">
+                    <strong>४ मुख्य मोड्युल</strong>
+                    <span>सर्वेक्षण, अनुगमन, हाजिरी, आयोजना</span>
+                </div>
+                <div class="auth-hero-metric">
+                    <strong>अफलाइन सिङ्क</strong>
+                    <span>निरन्तर डाटा सुरक्षा सुविधा</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="auth-form-pane">
+            <div class="auth-card">
+                <div style="display:flex; align-items:center; gap:10px; margin-bottom:14px;">
+                    <img src="/assets/aistudio/coa_0c66b786.png" alt="" width="36" height="36" />
+                    <div>
+                        <div style="font-size:0.78rem; color:var(--text-muted);">राष्ट्रिय सतर्कता केन्द्र</div>
+                        <strong style="font-size:0.96rem;">प्रणाली प्रवेश (Login)</strong>
+                    </div>
+                </div>
+                <h2>खातामा लगइन गर्नुहोस्</h2>
+                <p class="auth-sub">कृपया आफ्नो आधिकारिक युजरनेम र पासवर्ड प्रविष्ट गर्नुहोस्।</p>
+
+                <form id="loginForm">
+                    <div class="field-group">
+                        <label for="loginUsername">युजरनेम वा इमेल</label>
+                        <input type="text" id="loginUsername" autocomplete="username" placeholder="username वा email" required />
+                    </div>
+                    <div class="field-group">
+                        <label for="loginPassword">पासवर्ड</label>
+                        <div class="pw-wrap">
+                            <input type="password" id="loginPassword" autocomplete="current-password" placeholder="••••••••" required />
+                            <button type="button" class="pw-toggle" data-toggle-pw="loginPassword" aria-label="पासवर्ड देखाउनुहोस्">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="auth-row-between">
+                        <label class="check-inline"><input type="checkbox" id="rememberMe" /> मलाई सम्झनुहोस्</label>
+                        <button type="button" class="link-btn" id="openForgotModalBtn">पासवर्ड बिर्सनुभयो?</button>
+                    </div>
+                    <button type="submit" id="loginBtn" class="btn btn-primary" style="width:100%;">लगइन गर्नुहोस्</button>
+                </form>
+
+                <div class="auth-footer-links">
+                    नयाँ प्रयोगकर्ता हुनुहुन्छ? <button type="button" class="link-btn" id="openSignupModalBtn">दर्ता अनुरोध पठाउनुहोस्</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== WORKSPACE SHELL ==================== -->
+    <div id="app-view" class="app-shell" style="display:none;">
+        <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+        <aside id="appSidebar" class="app-sidebar">
+            <div class="sidebar-brand">
+                <img src="/assets/aistudio/coa_0c66b786.png" alt="राष्ट्रिय सतर्कता केन्द्र" />
+                <div class="sidebar-brand-text">
+                    <strong>राष्ट्रिय सतर्कता केन्द्र</strong>
+                    <span>नेपाल सरकार</span>
+                </div>
+                <button type="button" id="closeMobileMenuBtn" class="mobile-close-btn" aria-label="मेनु बन्द गर्नुहोस्">✕</button>
+            </div>
+
+            <nav class="sidebar-nav" id="sidebarNav">
+                <div class="nav-section-label">मुख्य</div>
+                <button type="button" class="nav-btn is-active" data-tab="dashboard-tab">
+                    <svg class="svg-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+                    <span class="sidebar-text">ड्यासबोर्ड / तथ्याङ्क</span>
+                </button>
+
+                <div class="nav-section-label">फारम प्रविष्टि</div>
+                <button type="button" class="nav-btn" data-tab="form-tab">
+                    <svg class="svg-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6"/><path d="M9 16h4"/></svg>
+                    <span class="sidebar-text">सेवाग्राही सर्वेक्षण</span>
+                </button>
+                <button type="button" class="nav-btn" data-tab="monitoring-tab">
+                    <svg class="svg-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M10 21v-4h4v4"/></svg>
+                    <span class="sidebar-text">कार्यालय अनुगमन</span>
+                </button>
+                <button type="button" class="nav-btn" data-tab="attendance-tab">
+                    <svg class="svg-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+                    <span class="sidebar-text">समय / पोशाक अनुगमन</span>
+                </button>
+                <button type="button" class="nav-btn" data-tab="project-monitoring-tab">
+                    <svg class="svg-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 20h20"/><path d="M5 20V8l7-5 7 5v12"/><path d="M9 14l2 2 4-4"/></svg>
+                    <span class="sidebar-text">आयोजना अनुगमन</span>
+                </button>
+                <button type="button" class="nav-btn" data-tab="schedule-tab">
+                    <svg class="svg-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    <span class="sidebar-text">अनुगमन तालिका</span>
+                </button>
+
+                <div class="nav-section-label admin-only">प्रशासन</div>
+                <button type="button" class="nav-btn admin-only" data-tab="user-management-tab">
+                    <svg class="svg-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg>
+                    <span class="sidebar-text">प्रयोगकर्ता व्यवस्थापन</span>
+                </button>
+                <button type="button" class="nav-btn admin-only" data-tab="audit-log-tab">
+                    <svg class="svg-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                    <span class="sidebar-text">अडिट लग</span>
+                </button>
+                <button type="button" class="nav-btn admin-only" data-tab="settings-tab">
+                    <svg class="svg-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v2m0 18v2M4.2 4.2l1.4 1.4m12.8 12.8 1.4 1.4M1 12h2m18 0h2M4.2 19.8l1.4-1.4m12.8-12.8 1.4-1.4"/></svg>
+                    <span class="sidebar-text">सेटिङ्गस्</span>
+                </button>
+
+                <div class="nav-section-label">खाता</div>
+                <button type="button" class="nav-btn" data-tab="change-password-tab">
+                    <svg class="svg-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3"/></svg>
+                    <span class="sidebar-text">पासवर्ड परिवर्तन</span>
+                </button>
+                <button type="button" id="logoutBtn" class="nav-btn nav-logout">
+                    <svg class="svg-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                    <span class="sidebar-text">लगआउट</span>
+                </button>
+            </nav>
+        </aside>
+
+        <div class="app-main">
+            <header class="app-header">
+                <div class="header-left">
+                    <button type="button" id="desktopSidebarToggle" class="icon-btn-header" aria-label="साइडबार सानो/ठूलो बनाउनुहोस्" title="साइडबार">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                    </button>
+                    <button type="button" id="mobileMenuBtn" class="icon-btn-header mobile-menu-btn" aria-label="मेनु खोल्नुहोस्">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                    </button>
+                    <div class="header-title-wrap">
+                        <h1>राष्ट्रिय सतर्कता केन्द्र</h1>
+                        <span class="header-subtitle">• अनुगमन र सेवाग्राही सर्वेक्षण</span>
+                    </div>
+                    <span id="offlineBadge" class="offline-tag" style="display:none;">अफलाइन</span>
+                    <span id="pendingSyncBadge" class="sync-count-badge" style="display:none;" title="सिङ्क हुन बाँकी रेकर्ड">0</span>
+                </div>
+
+                <div class="header-right">
+                    <div class="header-clock">
+                        <div id="clockNepaliDate" class="header-clock-date">—</div>
+                        <div id="clockNepaliTime" class="header-clock-time mono-num">--:--:--</div>
+                    </div>
+                    <button type="button" id="headerRefreshBtn" class="icon-btn-header" title="तथ्याङ्क ताजा गर्नुहोस्">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+                    </button>
+                    <button type="button" id="autoRefreshToggle" class="icon-btn-header" title="अटो-रिफ्रेस (३० सेकेन्ड)">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+                    </button>
+                    <button type="button" id="headerDarkToggle" class="icon-btn-header" title="अँध्यारो मोड"></button>
+                    <div class="header-user">
+                        <div id="userNameDisplay" class="header-user-name">—</div>
+                        <div id="userRoleDisplay" class="header-user-role">—</div>
+                        <div id="userLocationDisplay" class="header-user-role" style="display:none;"></div>
+                    </div>
+                    <img src="/assets/aistudio/nepal-flag_1f6c54c3.gif" alt="नेपालको झण्डा" class="header-flag" />
+                </div>
+            </header>
+
+            <main class="app-scroll">
+
+                <!-- ==================== 1. DASHBOARD TAB ==================== -->
+                <section id="dashboard-tab" class="app-panel is-active">
+                    <div class="dash-toolbar">
+                        <div class="dash-switcher" role="tablist" aria-label="ड्यासबोर्ड श्रेणी">
+                            <button type="button" class="dash-view-btn is-active" data-view="survey">सेवाग्राही सर्वेक्षण</button>
+                            <button type="button" class="dash-view-btn" data-view="monitoring">कार्यालय अनुगमन</button>
+                            <button type="button" class="dash-view-btn" data-view="attendance">समय/पोशाक अनुगमन</button>
+                            <button type="button" class="dash-view-btn" data-view="project-monitoring">आयोजना अनुगमन</button>
+                        </div>
+                        <div class="dash-actions">
+                            <button type="button" id="toggleFiltersBtn" class="btn btn-secondary btn-sm is-active">फिल्टरहरू</button>
+                            <button type="button" id="openStatusSummaryBtn" class="btn btn-secondary btn-sm">संक्षिप्त स्थिति</button>
+                            <button type="button" id="openAiSummaryBtn" class="btn btn-primary btn-sm">AI सारांश</button>
+                            <button type="button" id="exportCsvBtn" class="btn btn-secondary btn-sm">CSV / Excel</button>
+                            <button type="button" id="printReportBtn" class="btn btn-secondary btn-sm">प्रिन्ट / PDF</button>
+                        </div>
+                    </div>
+
+                    <!-- Multi-Filter Panel -->
+                    <div id="dashboardFilterCard" class="card">
+                        <div class="card-header" style="margin-bottom:8px;">
+                            <div>
+                                <h3 class="card-title">बहु-आयामिक तथ्याङ्क फिल्टर</h3>
+                                <span class="card-sub">आर्थिक वर्ष, मिति, भूगोल वा कार्यालय अनुसार छान्नुहोस्</span>
+                            </div>
+                            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                                <select id="themeSelector" style="width:auto;" aria-label="रङ थिम">
+                                    <option value="default">डिफल्ट थिम</option>
+                                    <option value="ocean">ओसन थिम</option>
+                                    <option value="modern">मोडर्न थिम</option>
+                                    <option value="forest">फरेस्ट थिम</option>
+                                    <option value="sunset">सनसेट थिम</option>
+                                    <option value="vibrant">भाइब्रेन्ट थिम</option>
+                                </select>
+                                <button type="button" id="chartDisplayModeBtn" class="btn btn-secondary btn-sm"># संख्या</button>
+                                <select id="chartTypeSelector" style="width:auto;" aria-label="चार्ट प्रकार">
+                                    <option value="auto">स्वचालित चार्ट</option>
+                                    <option value="bar">स्तम्भ (Bar)</option>
+                                    <option value="horizontalBar">तेर्सो बार</option>
+                                    <option value="doughnut">डोनट (Doughnut)</option>
+                                    <option value="pie">पाई (Pie)</option>
+                                    <option value="line">रेखा (Line)</option>
+                                </select>
+                                <button type="button" id="clearFiltersBtn" class="btn btn-secondary btn-sm">फिल्टर खाली गर्नुहोस्</button>
+                            </div>
+                        </div>
+
+                        <div id="dashboardFilterBody" class="filter-grid">
+                            <div class="filter-field">
+                                <label for="filterFy">आर्थिक वर्ष</label>
+                                <select id="filterFy">
+                                    <option value="">सबै आ.व.</option>
+                                    <option value="080/81">२०८०/८१</option>
+                                    <option value="081/82">२०८१/८२</option>
+                                    <option value="082/83">२०८२/८३</option>
+                                    <option value="083/84">२०८३/८४</option>
+                                </select>
+                            </div>
+                            <div class="filter-field">
+                                <label for="filterFromDate">देखि मिति (वि.सं.)</label>
+                                <input type="text" id="filterFromDate" class="nepali-date-input" readonly placeholder="मिति छान्नुहोस्" />
+                            </div>
+                            <div class="filter-field">
+                                <label for="filterToDate">सम्म मिति (वि.सं.)</label>
+                                <input type="text" id="filterToDate" class="nepali-date-input" readonly placeholder="मिति छान्नुहोस्" />
+                            </div>
+                            <div class="filter-field">
+                                <label for="filterProvince">प्रदेश</label>
+                                <select id="filterProvince"><option value="">सबै प्रदेश</option></select>
+                            </div>
+                            <div class="filter-field">
+                                <label for="filterDistrict">जिल्ला</label>
+                                <select id="filterDistrict"><option value="">सबै जिल्ला</option></select>
+                            </div>
+                            <div class="filter-field">
+                                <label for="filterLocal">स्थानीय तह</label>
+                                <select id="filterLocal"><option value="">सबै स्थानीय तह</option></select>
+                            </div>
+                            <div class="filter-field">
+                                <label for="filterOffice">कार्यालय / आयोजना खोज</label>
+                                <input type="text" id="filterOffice" placeholder="नाम टाइप गर्नुहोस्..." />
+                            </div>
+                            <div class="filter-field filter-domain-only" data-domain="survey">
+                                <label for="filterGender">लिङ्ग</label>
+                                <select id="filterGender">
+                                    <option value="">सबै</option>
+                                    <option value="पुरुष">पुरुष</option>
+                                    <option value="महिला">महिला</option>
+                                    <option value="अन्य">अन्य</option>
+                                </select>
+                            </div>
+                            <div class="filter-field filter-domain-only" data-domain="monitoring" style="display:none;">
+                                <label for="filterMonitor">अनुगमनकर्ता</label>
+                                <input type="text" id="filterMonitor" list="monitorNamesList" placeholder="अनुगमनकर्ताको नाम" />
+                                <datalist id="monitorNamesList"></datalist>
+                            </div>
+                            <div class="filter-field filter-domain-only" data-domain="attendance" style="display:none;">
+                                <label for="filterAttendanceCategory">कर्मचारी स्थिति</label>
+                                <select id="filterAttendanceCategory">
+                                    <option value="">सबै</option>
+                                    <option value="अनुपस्थित">अनुपस्थित</option>
+                                    <option value="पोशाक नलगाएका">पोशाक नलगाएका</option>
+                                    <option value="ढिला आउने">ढिला आउने</option>
+                                    <option value="बिदा / काज">बिदा / काज</option>
+                                </select>
+                            </div>
+                            <div class="filter-field filter-domain-only" data-domain="project-monitoring" style="display:none;">
+                                <label for="filterProjectProgress">भौतिक प्रगति</label>
+                                <select id="filterProjectProgress">
+                                    <option value="">सबै</option>
+                                    <option value="high">७५% वा माथि</option>
+                                    <option value="mid">४०% – ७४%</option>
+                                    <option value="low">४०% भन्दा कम</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- KPI Cards -->
+                    <div id="dashboardKpiGrid" class="kpi-grid"></div>
+
+                    <!-- DOMAIN 1: SURVEY -->
+                    <div class="dash-domain-section" data-domain="survey">
+                        <div class="grid-2">
+                            <div class="card" style="margin-bottom:0;">
+                                <div class="card-header">
+                                    <div>
+                                        <h3 class="card-title">सुशासन सूचकाङ्क (Good Governance Index)</h3>
+                                        <span class="card-sub">पारदर्शिता (३०%) + सेवा प्रवाह (४०%) + सन्तुष्टि (३०%)</span>
+                                    </div>
+                                    <button type="button" id="ggiAiSummaryBtn" class="btn btn-primary btn-sm">AI विश्लेषण</button>
+                                </div>
+                                <div class="ggi-layout">
+                                    <div class="ggi-dial">
+                                        <div id="ggiScoreValue" class="ggi-dial-score mono-num">०%</div>
+                                        <div class="ggi-dial-label">समग्र सूचकाङ्क</div>
+                                    </div>
+                                    <div class="ggi-bars">
+                                        <div>
+                                            <div class="ggi-bar-row-top"><span>पारदर्शिता (Transparency)</span><span id="ggiTransVal" class="mono-num">०%</span></div>
+                                            <div class="progress-track"><div id="ggiTransBar" class="progress-fill is-info" style="width:0%"></div></div>
+                                        </div>
+                                        <div>
+                                            <div class="ggi-bar-row-top"><span>सेवा प्रवाह (Delivery)</span><span id="ggiDelivVal" class="mono-num">०%</span></div>
+                                            <div class="progress-track"><div id="ggiDelivBar" class="progress-fill" style="width:0%"></div></div>
+                                        </div>
+                                        <div>
+                                            <div class="ggi-bar-row-top"><span>नागरिक सन्तुष्टि (Satisfaction)</span><span id="ggiSatVal" class="mono-num">०%</span></div>
+                                            <div class="progress-track"><div id="ggiSatBar" class="progress-fill is-success" style="width:0%"></div></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="grid-2" style="margin-bottom:0;">
+                                <div class="card" style="margin-bottom:0;">
+                                    <div class="card-header"><h3 class="card-title">शीर्ष ३ सन्तुष्ट कार्यालय</h3></div>
+                                    <div id="topSatisfiedOffices"></div>
+                                </div>
+                                <div class="card" style="margin-bottom:0;">
+                                    <div class="card-header"><h3 class="card-title">सुधार आवश्यक ३ कार्यालय</h3></div>
+                                    <div id="topUnsatisfiedOffices"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid-3">
+                            <div class="card" style="margin-bottom:0;">
+                                <div class="card-header">
+                                    <h3 class="card-title">समग्र सेवा सन्तुष्टि</h3>
+                                    <button type="button" class="btn btn-secondary btn-sm" data-cycle-chart="surveySatisfactionChart">प्रकार</button>
+                                </div>
+                                <div class="chart-box"><canvas id="surveySatisfactionChart"></canvas></div>
+                            </div>
+                            <div class="card" style="margin-bottom:0;">
+                                <div class="card-header">
+                                    <h3 class="card-title">प्रदेशगत सन्तुष्टि तुलना</h3>
+                                    <button type="button" class="btn btn-secondary btn-sm" data-cycle-chart="surveyProvinceChart">प्रकार</button>
+                                </div>
+                                <div class="chart-box"><canvas id="surveyProvinceChart"></canvas></div>
+                            </div>
+                            <div class="card" style="margin-bottom:0;">
+                                <div class="card-header">
+                                    <h3 class="card-title">लिङ्ग अनुसार सहभागिता</h3>
+                                    <button type="button" class="btn btn-secondary btn-sm" data-cycle-chart="surveyGenderChart">प्रकार</button>
+                                </div>
+                                <div class="chart-box"><canvas id="surveyGenderChart"></canvas></div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <div>
+                                    <h3 class="card-title">गतिशील प्रश्न विश्लेषक (Dynamic Question Analyzer)</h3>
+                                    <span class="card-sub">कुनै पनि सर्वेक्षण प्रश्नको तत्काल विश्लेषण गर्नुहोस्</span>
+                                </div>
+                                <select id="dynamicAnalysisField" style="width:auto; min-width:260px;"></select>
+                            </div>
+                            <div class="chart-box" style="height:260px;"><canvas id="surveyDynamicChart"></canvas></div>
+                        </div>
+                    </div>
+
+                    <!-- DOMAIN 2: MONITORING -->
+                    <div class="dash-domain-section" data-domain="monitoring" style="display:none;">
+                        <div id="vacancyAlertsContainer"></div>
+                        <div class="grid-2">
+                            <div class="card" style="margin-bottom:0;">
+                                <div class="card-header">
+                                    <h3 class="card-title">अनुगमन विषयगत विश्लेषण</h3>
+                                    <select id="monitoringFieldSelector" style="width:auto; max-width:270px;"></select>
+                                </div>
+                                <div class="chart-box"><canvas id="monitoringFieldChart"></canvas></div>
+                            </div>
+                            <div class="card" style="margin-bottom:0;">
+                                <div class="card-header">
+                                    <h3 class="card-title">कार्यालय भौतिक तथा सेवाग्राही सुविधा</h3>
+                                    <button type="button" class="btn btn-secondary btn-sm" data-cycle-chart="monitoringFacilitiesChart">प्रकार</button>
+                                </div>
+                                <div class="chart-box"><canvas id="monitoringFacilitiesChart"></canvas></div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <div>
+                                    <h3 class="card-title">समस्या, सुधार र अनुगमनकर्ता टिप्पणी</h3>
+                                    <span class="card-sub">मुख्य समस्या ट्यागमा क्लिक गरी फिल्टर गर्नुहोस्</span>
+                                </div>
+                            </div>
+                            <div id="monitoringTagFilterBar" class="tag-filter-bar"></div>
+                            <div id="monitoringDetailCards" class="notes-grid"></div>
+                        </div>
+                    </div>
+
+                    <!-- DOMAIN 3: ATTENDANCE -->
+                    <div class="dash-domain-section" data-domain="attendance" style="display:none;">
+                        <div class="grid-2">
+                            <div class="card" style="margin-bottom:0;">
+                                <div class="card-header">
+                                    <h3 class="card-title">अनुपस्थिति तथा पोशाक वर्गीकरण</h3>
+                                    <button type="button" class="btn btn-secondary btn-sm" data-cycle-chart="attendanceCategoryChart">प्रकार</button>
+                                </div>
+                                <div class="chart-box"><canvas id="attendanceCategoryChart"></canvas></div>
+                            </div>
+                            <div class="card" style="margin-bottom:0;">
+                                <div class="card-header">
+                                    <h3 class="card-title">प्रदेशगत कैफियत कर्मचारी संख्या</h3>
+                                    <button type="button" class="btn btn-secondary btn-sm" data-cycle-chart="attendanceProvinceChart">प्रकार</button>
+                                </div>
+                                <div class="chart-box"><canvas id="attendanceProvinceChart"></canvas></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- DOMAIN 4: PROJECT MONITORING -->
+                    <div class="dash-domain-section" data-domain="project-monitoring" style="display:none;">
+                        <div class="grid-2">
+                            <div class="card" style="margin-bottom:0;">
+                                <div class="card-header">
+                                    <h3 class="card-title">आयोजना गुणस्तर तथा प्रक्रिया अनुपालना दर</h3>
+                                    <button type="button" class="btn btn-secondary btn-sm" data-cycle-chart="projectComplianceChart">प्रकार</button>
+                                </div>
+                                <div class="chart-box"><canvas id="projectComplianceChart"></canvas></div>
+                            </div>
+                            <div class="card" style="margin-bottom:0;">
+                                <div class="card-header">
+                                    <h3 class="card-title">समय तथा लागत जोखिम विश्लेषण</h3>
+                                    <button type="button" class="btn btn-secondary btn-sm" data-cycle-chart="projectRiskChart">प्रकार</button>
+                                </div>
+                                <div class="chart-box"><canvas id="projectRiskChart"></canvas></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- GIS MAP PANEL -->
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <h3 class="card-title">नेपाल GIS अन्तरक्रियात्मक नक्सा</h3>
+                                <span id="mapStatusSummary" class="card-sub">७७ जिल्ला दृश्य</span>
+                            </div>
+                            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                                <input type="search" id="mapSearchInput" placeholder="जिल्ला / पालिका खोज..." style="width:185px;" />
+                                <button type="button" id="mapLevelDistrictBtn" class="btn btn-secondary btn-sm is-active">७७ जिल्ला</button>
+                                <button type="button" id="mapLevelLocalBtn" class="btn btn-secondary btn-sm">स्थानीय तह</button>
+                                <button type="button" id="mapZoomInBtn" class="btn btn-secondary btn-sm" title="Zoom In">+</button>
+                                <button type="button" id="mapZoomOutBtn" class="btn btn-secondary btn-sm" title="Zoom Out">-</button>
+                                <button type="button" id="mapResetBtn" class="btn btn-secondary btn-sm">रिसेट</button>
+                                <button type="button" id="mapExportCsvBtn" class="btn btn-secondary btn-sm">नक्सा CSV</button>
+                                <button type="button" id="mapPrintBtn" class="btn btn-secondary btn-sm">प्रिन्ट</button>
+                            </div>
+                        </div>
+                        <div class="map-layout">
+                            <div id="nepalMapCanvas" class="map-stage"></div>
+                            <div class="map-sidebar-panel">
+                                <div id="mapRegionDetailCard" class="map-detail-card"></div>
+                                <div class="map-legend">
+                                    <strong>सूचकाङ्क रङ संकेत</strong>
+                                    <div class="map-legend-row"><span class="legend-swatch" style="background:#15803d;"></span><span>उत्कृष्ट (८०% – १००%)</span></div>
+                                    <div class="map-legend-row"><span class="legend-swatch" style="background:#0891b2;"></span><span>सन्तोषजनक (६०% – ७९%)</span></div>
+                                    <div class="map-legend-row"><span class="legend-swatch" style="background:#d97706;"></span><span>मध्यम (४०% – ५९%)</span></div>
+                                    <div class="map-legend-row"><span class="legend-swatch" style="background:#dc2626;"></span><span>सुधार आवश्यक (&lt;४०%)</span></div>
+                                    <div class="map-legend-row"><span class="legend-swatch" style="background:#cbd5e1;"></span><span>तथ्याङ्क नभएको</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PAGINATED DATA TABLE -->
+                    <div class="card">
+                        <div class="card-header">
+                            <div style="display:flex; align-items:center; gap:10px;">
+                                <h3 class="card-title">विस्तृत अभिलेख तालिका</h3>
+                                <span id="tableTotalBadge" class="status-badge badge-info mono-num">० अभिलेख</span>
+                            </div>
+                            <input type="search" id="tableSearchInput" placeholder="तालिकामा खोज्नुहोस्..." style="width:240px;" />
+                        </div>
+                        <div class="table-scroll">
+                            <table class="data-table">
+                                <thead id="dashboardTableHead"></thead>
+                                <tbody id="dashboardTableBody"></tbody>
+                            </table>
+                        </div>
+                        <div id="tablePagination" class="pagination-bar"></div>
+                    </div>
+                </section>
+
+                <!-- ==================== 2. SURVEY FORM TAB ==================== -->
+                <section id="form-tab" class="app-panel">
+                    <div class="card">
+                        <div class="form-doc-header">
+                            <h2>सेवाग्राही सर्वेक्षण फारम</h2>
+                            <p>राष्ट्रिय सतर्कता केन्द्र • सार्वजनिक सेवा प्रभावकारिता सर्वेक्षण</p>
+                        </div>
+                        <form id="surveyForm">
+                            <div class="form-section-title">१. व्यक्तिगत विवरण र स्थान</div>
+                            <table class="form-table">
+                                <tr>
+                                    <td class="form-label-cell">प्रदेश</td>
+                                    <td><select name="pradesh" id="pradesh" required><option value="">प्रदेश छान्नुहोस्</option></select></td>
+                                    <td class="form-label-cell">जिल्ला</td>
+                                    <td><select name="jilla" id="jilla" required><option value="">जिल्ला छान्नुहोस्</option></select></td>
+                                </tr>
+                                <tr>
+                                    <td class="form-label-cell">स्थानीय तह</td>
+                                    <td><select name="sthaaniya_taha" id="sthaaniya_taha" required><option value="">स्थानीय तह छान्नुहोस्</option></select></td>
+                                    <td class="form-label-cell">लिङ्ग</td>
+                                    <td>
+                                        <div class="radio-group">
+                                            <label><input type="radio" name="gender" value="पुरुष" required /> पुरुष</label>
+                                            <label><input type="radio" name="gender" value="महिला" required /> महिला</label>
+                                            <label><input type="radio" name="gender" value="अन्य" required /> अन्य</label>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <div class="form-section-title">२. सेवा लिएका कार्यालयहरू (पछिल्लो १ वर्षमा)</div>
+                            <table class="form-table">
+                                <tr>
+                                    <td class="form-label-cell">कार्यालय १</td>
+                                    <td><div class="voice-input-wrapper"><input type="text" id="karyalay_1" name="karyalay_1" placeholder="कार्यालयको नाम" /><button type="button" class="voice-btn" data-voice-target="karyalay_1" title="बोलेर टाइप गर्नुहोस्">🎤</button><button type="button" class="clear-btn" data-clear-target="karyalay_1" title="सफा गर्नुहोस्">✕</button></div></td>
+                                </tr>
+                                <tr>
+                                    <td class="form-label-cell">कार्यालय २</td>
+                                    <td><div class="voice-input-wrapper"><input type="text" id="karyalay_2" name="karyalay_2" placeholder="कार्यालयको नाम" /><button type="button" class="voice-btn" data-voice-target="karyalay_2" title="बोलेर टाइप गर्नुहोस्">🎤</button><button type="button" class="clear-btn" data-clear-target="karyalay_2" title="सफा गर्नुहोस्">✕</button></div></td>
+                                </tr>
+                                <tr>
+                                    <td class="form-label-cell">कार्यालय ३</td>
+                                    <td><div class="voice-input-wrapper"><input type="text" id="karyalay_3" name="karyalay_3" placeholder="कार्यालयको नाम" /><button type="button" class="voice-btn" data-voice-target="karyalay_3" title="बोलेर टाइप गर्नुहोस्">🎤</button><button type="button" class="clear-btn" data-clear-target="karyalay_3" title="सफा गर्नुहोस्">✕</button></div></td>
+                                </tr>
+                                <tr>
+                                    <td class="form-label-cell">३. विवरण दिन चाहेको मुख्य कार्यालय *</td>
+                                    <td><div class="voice-input-wrapper"><input type="text" id="mukhya_karyalay" name="mukhya_karyalay" placeholder="विवरण दिन चाहेको कार्यालय" required /><button type="button" class="voice-btn" data-voice-target="mukhya_karyalay" title="बोलेर टाइप गर्नुहोस्">🎤</button><button type="button" class="clear-btn" data-clear-target="mukhya_karyalay" title="सफा गर्नुहोस्">✕</button></div></td>
+                                </tr>
+                            </table>
+
+                            <div class="form-section-title">४. नागरिक वडापत्र तथा सेवा सम्बन्धी</div>
+                            <table class="form-table">
+                                <tr>
+                                    <td class="form-label-cell">४.१ नागरिक वडापत्रको बारेमा जानकारी छ ?</td>
+                                    <td><div class="radio-group"><label><input type="radio" name="janakari_chha" value="छ" /> छ</label><label><input type="radio" name="janakari_chha" value="छैन" /> छैन</label></div></td>
+                                </tr>
+                                <tr>
+                                    <td class="form-label-cell">४.२ लाग्ने समय र दस्तूरको जानकारी छ ?</td>
+                                    <td><div class="radio-group"><label><input type="radio" name="samay_janakari" value="छ" /> छ</label><label><input type="radio" name="samay_janakari" value="छैन" /> छैन</label></div></td>
+                                </tr>
+                                <tr>
+                                    <td class="form-label-cell">४.३ तोकिएको समयमा काम भयो ?</td>
+                                    <td><div class="radio-group"><label><input type="radio" name="kaam_bhayeko" value="भयो" /> भयो</label><label><input type="radio" name="kaam_bhayeko" value="भएन" /> भएन</label></div></td>
+                                </tr>
+                                <tr id="survey-failure-reasons-row" style="display:none;">
+                                    <td class="form-label-cell">४.४ भएन भने कारण:</td>
+                                    <td>
+                                        <div class="check-group" style="flex-direction:column; gap:8px;">
+                                            <label><input type="checkbox" name="karan_kagajat" value="तोकिएको कागजात पेश नगरेकोले" /> तोकिएको कागजात पेश नगरेकोले</label>
+                                            <label><input type="checkbox" name="karan_karmachari" value="कर्मचारी नभएकोले" /> सम्बन्धित कर्मचारी नभएकोले</label>
+                                            <label><input type="checkbox" name="karan_na" value="कर्मचारी भएपनि काम नगरेकोले" /> कर्मचारी भएपनि काम नगरेकोले</label>
+                                            <label><input type="checkbox" name="karan_ghus" value="अतिरिक्त रकम नदिएकोले" /> अतिरिक्त रकम नदिएकोले</label>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <div class="form-section-title">५. बाहिरी व्यक्तिको सहयोग र ६. अतिरिक्त रकम (घुस)</div>
+                            <table class="form-table">
+                                <tr>
+                                    <td class="form-label-cell">५. सेवा प्राप्त गर्न बाहिरी व्यक्तिको सहयोग लिनुपर्‍यो ?</td>
+                                    <td><div class="radio-group"><label><input type="radio" name="sahayog_parera" value="पर्‍यो" /> पर्‍यो</label><label><input type="radio" name="sahayog_parera" value="परेन" /> परेन</label></div></td>
+                                </tr>
+                                <tr id="survey-helper-type-row" style="display:none;">
+                                    <td class="form-label-cell">५.१ कसको सहयोग लिनुभयो ?</td>
+                                    <td>
+                                        <div class="check-group">
+                                            <label><input type="checkbox" name="helper_type" value="लेखापढी व्यवसायी" /> लेखापढी व्यवसायी</label>
+                                            <label><input type="checkbox" name="helper_type" value="कानुन व्यवसायी" /> कानुन व्यवसायी</label>
+                                            <label><input type="checkbox" name="helper_type" value="राजनीतिक दलका कार्यकर्ता" /> राजनीतिक दलका कार्यकर्ता</label>
+                                            <label><input type="checkbox" name="helper_type" value="चिनजानका कर्मचारी" /> चिनजानका कर्मचारी</label>
+                                            <label><input type="checkbox" name="helper_type" value="अन्य" /> अन्य</label>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="form-label-cell">६. अतिरिक्त रकम (घुस) दिनुपर्‍यो ?</td>
+                                    <td><div class="radio-group"><label><input type="radio" name="ghus_parera" value="पर्‍यो" /> पर्‍यो</label><label><input type="radio" name="ghus_parera" value="परेन" /> परेन</label></div></td>
+                                </tr>
+                                <tr id="survey-bribe-target-row" style="display:none;">
+                                    <td class="form-label-cell">६.१ कसलाई दिनुभयो ?</td>
+                                    <td>
+                                        <div class="check-group">
+                                            <label><input type="checkbox" name="ghus_diye_kaslai" value="सम्बन्धित कर्मचारीलाई सोझै" /> सम्बन्धित कर्मचारीलाई सोझै</label>
+                                            <label><input type="checkbox" name="ghus_diye_kaslai" value="लेखापढी व्यवसायी मार्फत" /> लेखापढी व्यवसायी मार्फत</label>
+                                            <label><input type="checkbox" name="ghus_diye_kaslai" value="अन्य मध्यस्थकर्ता मार्फत" /> अन्य मध्यस्थकर्ता मार्फत</label>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <div class="form-section-title">७. सेवा सन्तुष्टि र गुणस्तर</div>
+                            <table class="form-table">
+                                <tr>
+                                    <td class="form-label-cell">समग्र सन्तुष्टि *</td>
+                                    <td><div class="radio-group"><label><input type="radio" name="main_satisfaction" value="सन्तुष्ट" required /> सन्तुष्ट</label><label><input type="radio" name="main_satisfaction" value="असन्तुष्ट" required /> असन्तुष्ट</label></div></td>
+                                </tr>
+                            </table>
+
+                            <div id="positive-reasons-section" style="display:none;">
+                                <table class="form-table">
+                                    <tr>
+                                        <td class="form-label-cell">सन्तुष्ट भए कारण:</td>
+                                        <td>
+                                            <div class="check-group" style="flex-direction:column; gap:7px;">
+                                                <label><input type="checkbox" name="santushti_positive" value="समयमै काम भएको" /> समयमै काम भएको</label>
+                                                <label><input type="checkbox" name="santushti_positive" value="सेवा शुल्क उचित भएको" /> सेवा शुल्क उचित भएको</label>
+                                                <label><input type="checkbox" name="santushti_positive" value="सेवा गुणस्तरीय भएको" /> सेवा गुणस्तरीय भएको</label>
+                                                <label><input type="checkbox" name="santushti_positive" value="प्रक्रिया सहज भएको" /> प्रक्रिया सहज भएको</label>
+                                                <label><input type="checkbox" name="santushti_positive" value="कर्मचारीको व्यवहार राम्रो रहेको" /> कर्मचारीको व्यवहार राम्रो रहेको</label>
+                                                <label><input type="checkbox" name="santushti_positive" value="अन्य" id="pos_other_cb" /> अन्य</label>
+                                            </div>
+                                            <div class="voice-input-wrapper" id="pos_other_wrapper" style="display:none; margin-top:8px;">
+                                                <input type="text" id="pos_other_text" name="santushti_positive_other_val" placeholder="कारण लेख्नुहोस्..." maxlength="200" />
+                                                <button type="button" class="voice-btn" data-voice-target="pos_other_text">🎤</button>
+                                                <button type="button" class="clear-btn" data-clear-target="pos_other_text">✕</button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+
+                            <div id="negative-reasons-section" style="display:none;">
+                                <table class="form-table">
+                                    <tr>
+                                        <td class="form-label-cell">असन्तुष्ट भए कारण:</td>
+                                        <td>
+                                            <div class="check-group" style="flex-direction:column; gap:7px;">
+                                                <label><input type="checkbox" name="santushti_negative" value="समयमा काम नभएको" /> समयमा काम नभएको</label>
+                                                <label><input type="checkbox" name="santushti_negative" value="सेवा शुल्क बढी भएको" /> सेवा शुल्क बढी भएको</label>
+                                                <label><input type="checkbox" name="santushti_negative" value="सेवा गुणस्तरीय नभएको" /> सेवा गुणस्तरीय नभएको</label>
+                                                <label><input type="checkbox" name="santushti_negative" value="प्रक्रिया झन्झटिलो भएको" /> प्रक्रिया झन्झटिलो भएको</label>
+                                                <label><input type="checkbox" name="santushti_negative" value="कर्मचारीको व्यवहार राम्रो नरहेको" /> कर्मचारीको व्यवहार राम्रो नरहेको</label>
+                                                <label><input type="checkbox" name="santushti_negative" value="अतिरिक्त रकम दिनुपरेकोले" /> अतिरिक्त रकम दिनुपरेकोले</label>
+                                                <label><input type="checkbox" name="santushti_negative" value="अन्य" id="neg_other_cb" /> अन्य</label>
+                                            </div>
+                                            <div class="voice-input-wrapper" id="neg_other_wrapper" style="display:none; margin-top:8px;">
+                                                <input type="text" id="neg_other_text" name="santushti_negative_other_val" placeholder="कारण लेख्नुहोस्..." maxlength="200" />
+                                                <button type="button" class="voice-btn" data-voice-target="neg_other_text">🎤</button>
+                                                <button type="button" class="clear-btn" data-clear-target="neg_other_text">✕</button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+
+                            <div class="form-section-title">८–१०. सुझाव र उत्कृष्ट/कमजोर कार्यालय</div>
+                            <table class="form-table">
+                                <tr>
+                                    <td class="form-label-cell">८. सुधारका लागि सुझाव</td>
+                                    <td>
+                                        <div class="voice-input-wrapper"><textarea id="sujhaw" name="sujhaw" rows="2" data-max-words="100" data-counter-id="sujhaw_counter" placeholder="सुझाव दिनुहोस् (बढीमा १०० शब्द)..."></textarea><button type="button" class="voice-btn" data-voice-target="sujhaw">🎤</button><button type="button" class="clear-btn" data-clear-target="sujhaw">✕</button></div>
+                                        <div id="sujhaw_counter" class="word-counter">० / १०० शब्द</div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="form-label-cell">९. राम्रो सेवा प्रवाह गर्ने कार्यालय</td>
+                                    <td><div class="voice-input-wrapper"><input type="text" id="ramro_karyalay" name="ramro_karyalay" placeholder="राम्रो सेवा प्रवाह गर्ने कार्यालय" /><button type="button" class="voice-btn" data-voice-target="ramro_karyalay">🎤</button><button type="button" class="clear-btn" data-clear-target="ramro_karyalay">✕</button></div></td>
+                                </tr>
+                                <tr>
+                                    <td class="form-label-cell">१०. सेवा प्रवाह कमजोर कार्यालय</td>
+                                    <td><div class="voice-input-wrapper"><input type="text" id="weak_karyalay" name="weak_karyalay" placeholder="कमजोर/अनियमित कार्यालय" /><button type="button" class="voice-btn" data-voice-target="weak_karyalay">🎤</button><button type="button" class="clear-btn" data-clear-target="weak_karyalay">✕</button></div></td>
+                                </tr>
+                            </table>
+
+                            <div class="form-section-title">११–१९. सूचनाको हक तथा विकास निर्माण सम्बन्धी</div>
+                            <table class="form-table">
+                                <tr><td class="form-label-cell">११. सूचनाको हक सम्बन्धमा जानकारी छ ?</td><td><div class="radio-group"><label><input type="radio" name="suchana_hak" value="छ" /> छ</label><label><input type="radio" name="suchana_hak" value="छैन" /> छैन</label></div></td></tr>
+                                <tr><td class="form-label-cell">१२. गुनासो वा उजुरी गर्नुभएको छ ?</td><td><div class="radio-group"><label><input type="radio" name="ujuri_gareko" value="गरेको छु" /> गरेको छु</label><label><input type="radio" name="ujuri_gareko" value="गरेको छैन" /> गरेको छैन</label><label><input type="radio" name="ujuri_gareko" value="तोकिए बमोजिम सेवा प्राप्त भएकोले गुनासो गर्नु परेको छैन" /> गुनासो गर्नु परेको छैन</label><label><input type="radio" name="ujuri_gareko" value="गुनासो सुनुवाई हुन्छ भन्ने विश्वास छैन" /> विश्वास छैन</label></div></td></tr>
+                                <tr><td class="form-label-cell">१३. सार्वजनिक सुनुवाईमा सहभागिता</td><td><div class="radio-group"><label><input type="radio" name="sunuwai_sahabhagi" value="छ" /> छ</label><label><input type="radio" name="sunuwai_sahabhagi" value="छैन" /> छैन</label><label><input type="radio" name="sunuwai_sahabhagi" value="सार्वजनिक सुनुवाई नै हुने गरेको छैन" /> सुनुवाई हुने गरेको छैन</label></div></td></tr>
+                                <tr><td class="form-label-cell">१४. विकासको कामको जानकारी छ ?</td><td><div class="radio-group"><label><input type="radio" name="bikas_janakari" value="छ" /> छ</label><label><input type="radio" name="bikas_janakari" value="छैन" /> छैन</label></div></td></tr>
+                                <tr><td class="form-label-cell">१५. विकास निर्माणमा सहभागिता</td><td><div class="radio-group"><label><input type="radio" name="bikas_sahabhagi" value="भएको छु" /> भएको छु</label><label><input type="radio" name="bikas_sahabhagi" value="भएको छैन" /> भएको छैन</label><label><input type="radio" name="bikas_sahabhagi" value="विकास निर्माणका कार्यक्रम नै भएका छैनन्" /> कार्यक्रम भएका छैनन्</label></div></td></tr>
+                                <tr><td class="form-label-cell">१६. विकास निर्माणको गुणस्तर</td><td><div class="radio-group"><label><input type="radio" name="gunastar" value="राम्रो" /> राम्रो</label><label><input type="radio" name="gunastar" value="मध्यम" /> मध्यम</label><label><input type="radio" name="gunastar" value="कमजोर" /> कमजोर</label></div></td></tr>
+                                <tr><td class="form-label-cell">१७. आयोजनास्थलमा सूचना पाटी छ ?</td><td><div class="radio-group"><label><input type="radio" name="suchana_pati" value="छ" /> छ</label><label><input type="radio" name="suchana_pati" value="छैन" /> छैन</label><label><input type="radio" name="suchana_pati" value="हेरेको छैन अब हेर्छु" /> हेरेको छैन</label></div></td></tr>
+                                <tr><td class="form-label-cell">१८. योजनाबाट सन्तुष्टि</td><td><div class="radio-group"><label><input type="radio" name="yojana_santushti" value="सन्तुष्ट" /> सन्तुष्ट</label><label><input type="radio" name="yojana_santushti" value="असन्तुष्ट" /> असन्तुष्ट</label></div></td></tr>
+                                <tr id="survey-yojana-dissatisfaction-row" style="display:none;">
+                                    <td class="form-label-cell">१९. योजना असन्तुष्टिको कारण:</td>
+                                    <td>
+                                        <div class="check-group" style="flex-direction:column; gap:7px;">
+                                            <label><input type="checkbox" name="asantushti_karan_yojana" value="तोकिएको समयमा योजना सम्पन्न नभएकोले" /> तोकिएको समयमा सम्पन्न नभएकोले</label>
+                                            <label><input type="checkbox" name="asantushti_karan_yojana" value="गुणस्तर कमजोर भएकोले" /> गुणस्तर कमजोर भएकोले</label>
+                                            <label><input type="checkbox" name="asantushti_karan_yojana" value="मापदण्ड विपरीत भएकोले" /> मापदण्ड विपरीत भएकोले</label>
+                                            <label><input type="checkbox" name="asantushti_karan_yojana" value="अन्य (लेख्नुहोस्)" id="yojana_other_cb" /> अन्य</label>
+                                        </div>
+                                        <div class="voice-input-wrapper" id="yojana_other_wrapper" style="display:none; margin-top:8px;">
+                                            <input type="text" id="yojana_other_text" name="asantushti_karan_other" placeholder="कारण लेख्नुहोस्..." maxlength="200" />
+                                            <button type="button" class="voice-btn" data-voice-target="yojana_other_text">🎤</button>
+                                            <button type="button" class="clear-btn" data-clear-target="yojana_other_text">✕</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="form-label-cell">सर्वेक्षण मिति (वि.सं.) *</td>
+                                    <td><input type="text" id="survey_date" name="survey_date" class="nepali-date-input" readonly required /></td>
+                                </tr>
+                            </table>
+
+                            <div class="form-submit-row">
+                                <button type="button" id="submitSurvey" class="btn btn-primary">सर्वेक्षण सुरक्षित गर्नुहोस्</button>
+                            </div>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- ==================== 3. MONITORING FORM TAB ==================== -->
+                <section id="monitoring-tab" class="app-panel">
+                    <div class="card">
+                        <div class="form-doc-header">
+                            <h2>कार्यालय अनुगमन फारम (नागरिक बडापत्र अनुगमन)</h2>
+                            <p>राष्ट्रिय सतर्कता केन्द्र • सेवा प्रवाह र कार्यालय व्यवस्थापन अनुगमन</p>
+                        </div>
+                        <form id="monitoringForm">
+                            <div class="form-section-title">स्थान र अनुगमनकर्ताको विवरण</div>
+                            <table class="form-table">
+                                <tr>
+                                    <td class="form-label-cell">प्रदेश *</td>
+                                    <td><select name="m_pradesh" id="m_pradesh" required><option value="">प्रदेश छान्नुहोस्</option></select></td>
+                                    <td class="form-label-cell">जिल्ला *</td>
+                                    <td><select name="m_jilla" id="m_jilla" required><option value="">जिल्ला छान्नुहोस्</option></select></td>
+                                </tr>
+                                <tr>
+                                    <td class="form-label-cell">स्थानीय तह *</td>
+                                    <td><select name="m_sthaaniya" id="m_sthaaniya" required><option value="">स्थानीय तह छान्नुहोस्</option></select></td>
+                                    <td class="form-label-cell">कार्यालयको नाम *</td>
+                                    <td><div class="voice-input-wrapper"><input type="text" id="m_office" name="m_office" placeholder="कार्यालयको नाम" required /><button type="button" class="voice-btn" data-voice-target="m_office">🎤</button><button type="button" class="clear-btn" data-clear-target="m_office">✕</button></div></td>
+                                </tr>
+                                <tr>
+                                    <td class="form-label-cell">अनुगमन मिति *</td>
+                                    <td><input type="text" id="m_date" name="m_date" class="nepali-date-input" readonly required /></td>
+                                    <td class="form-label-cell">अनुगमनकर्ताको नाम *</td>
+                                    <td><input type="text" id="m_monitor_name" name="m_monitor_name" placeholder="अनुगमनकर्ताको नाम" required /></td>
+                                </tr>
+                                <tr>
+                                    <td class="form-label-cell">अनुगमनकर्ताको पद *</td>
+                                    <td colspan="3"><input type="text" id="m_monitor_designation" name="m_monitor_designation" placeholder="अनुगमनकर्ताको पद" required /></td>
+                                </tr>
+                            </table>
+
+                            <div class="form-section-title">१–१२. नागरिक बडापत्र तथा सेवा प्रवाहको अवस्था</div>
+                            <table class="form-table">
+                                <tr><td class="form-label-cell">१. नागरिक बडापत्र (डिजिटल/अडियो)</td><td><div class="radio-group"><label><input type="radio" name="m_q1" value="स्पष्ट बुझिने" /> स्पष्ट बुझिने</label><label><input type="radio" name="m_q1" value="स्पष्ट नबुझिने" /> स्पष्ट नबुझिने</label><label><input type="radio" name="m_q1" value="पढ्न झन्झटिलो" /> पढ्न झन्झटिलो</label><label><input type="radio" name="m_q1" value="नभएको" /> नभएको</label></div></td></tr>
+                                <tr><td class="form-label-cell">२. सेवा प्रक्रिया, कागजात, लागत र समय</td><td><div class="radio-group"><label><input type="radio" name="m_q2" value="स्पष्ट उल्लेख भएको" /> स्पष्ट उल्लेख भएको</label><label><input type="radio" name="m_q2" value="उल्लेख नभएको" /> उल्लेख नभएको</label><label><input type="radio" name="m_q2" value="आंशिक" /> आंशिक</label><label><input type="radio" name="m_q2" value="नभएको" /> नभएको</label></div></td></tr>
+                                <tr><td class="form-label-cell">३. शाखागत व्यवस्था, कोठा नं. र नामावली</td><td><div class="radio-group"><label><input type="radio" name="m_q3" value="उल्लेख भएको" /> उल्लेख भएको</label><label><input type="radio" name="m_q3" value="उल्लेख नभएको" /> उल्लेख नभएको</label><label><input type="radio" name="m_q3" value="आंशिक" /> आंशिक</label><label><input type="radio" name="m_q3" value="नभएको" /> नभएको</label></div></td></tr>
+                                <tr><td class="form-label-cell">४. नागरिक बडापत्रमा क्षतिपूर्ति व्यवस्था</td><td><div class="radio-group"><label><input type="radio" name="m_q4" value="भएको" /> भएको</label><label><input type="radio" name="m_q4" value="नभएको" /> नभएको</label></div></td></tr>
+                                <tr><td class="form-label-cell">५. मध्यस्थकर्ताको प्रवेश</td><td><div class="radio-group"><label><input type="radio" name="m_q5" value="देखियो" /> देखियो</label><label><input type="radio" name="m_q5" value="देखिएन" /> देखिएन</label></div></td></tr>
+                                <tr><td class="form-label-cell">६. बडापत्र वेबसाइटमा upload र update</td><td><div class="radio-group"><label><input type="radio" name="m_q6" value="भएको" /> भएको</label><label><input type="radio" name="m_q6" value="नभएको" /> नभएको</label></div></td></tr>
+                                <tr><td class="form-label-cell">७. सूचनाको हक स्वतः प्रकाशन (३/३ महिनामा)</td><td><div class="radio-group"><label><input type="radio" name="m_q7" value="गरेको" /> गरेको</label><label><input type="radio" name="m_q7" value="नगरेको" /> नगरेको</label></div></td></tr>
+                                <tr><td class="form-label-cell">८. स्वतः जानकारी पाउने माध्यमको अवलम्बन</td><td><div class="radio-group"><label><input type="radio" name="m_q8" value="भएको" /> भएको</label><label><input type="radio" name="m_q8" value="नभएको" /> नभएको</label></div></td></tr>
+                                <tr><td class="form-label-cell">९. हाजिरीको अवस्था</td><td><div class="radio-group"><label><input type="radio" name="m_q9" value="ई-हाजिरी" /> ई-हाजिरी</label><label><input type="radio" name="m_q9" value="रजिष्टर" /> रजिष्टर</label><label><input type="radio" name="m_q9" value="दुवै" /> दुवै</label></div></td></tr>
+                                <tr><td class="form-label-cell">१०. कर्मचारीहरू कार्यकक्षमा रहेको</td><td><div class="radio-group"><label><input type="radio" name="m_q10" value="भेटियो" /> भेटियो</label><label><input type="radio" name="m_q10" value="भेटिएन" /> भेटिएन</label><label><input type="radio" name="m_q10" value="आंशिक" /> आंशिक</label></div></td></tr>
+                                <tr><td class="form-label-cell">११. सूचना पाटी</td><td><div class="radio-group"><label><input type="radio" name="m_q11" value="भएको" /> भएको</label><label><input type="radio" name="m_q11" value="नभएको" /> नभएको</label></div></td></tr>
+                                <tr><td class="form-label-cell">१२. कार्यालयको सरसफाइको अवस्था</td><td><div class="radio-group"><label><input type="radio" name="m_q12" value="राम्रो" /> राम्रो</label><label><input type="radio" name="m_q12" value="नराम्रो" /> नराम्रो</label><label><input type="radio" name="m_q12" value="ठीकै" /> ठीकै</label></div></td></tr>
+                            </table>
+
+                            <div class="form-section-title">१३. सेवाग्राही सुविधाको लागि गरिएका व्यवस्था</div>
+                            <table class="form-table">
+                                <thead><tr><th>सुविधा</th><th>छ / अध्यावधिक</th><th>छैन</th><th>सामान्य</th></tr></thead>
+                                <tbody>
+                                    <tr><td>सेवाग्राही सहायता कक्ष (Help Desk)</td><td><input type="radio" name="f_1" value="छ" /></td><td><input type="radio" name="f_1" value="छैन" /></td><td><input type="radio" name="f_1" value="सामान्य" /></td></tr>
+                                    <tr><td>अपाङ्गमैत्री कार्यस्थल</td><td><input type="radio" name="f_2" value="छ" /></td><td><input type="radio" name="f_2" value="छैन" /></td><td><input type="radio" name="f_2" value="सामान्य" /></td></tr>
+                                    <tr><td>प्रतिक्षालय</td><td><input type="radio" name="f_3" value="छ" /></td><td><input type="radio" name="f_3" value="छैन" /></td><td><input type="radio" name="f_3" value="सामान्य" /></td></tr>
+                                    <tr><td>शौचालय (महिला/पुरुष)</td><td><input type="radio" name="f_4" value="छ" /></td><td><input type="radio" name="f_4" value="छैन" /></td><td><input type="radio" name="f_4" value="सामान्य" /></td></tr>
+                                    <tr><td>खानेपानीको उचित व्यवस्था</td><td><input type="radio" name="f_5" value="छ" /></td><td><input type="radio" name="f_5" value="छैन" /></td><td><input type="radio" name="f_5" value="सामान्य" /></td></tr>
+                                    <tr><td>स्तनपान कक्ष/स्थान</td><td><input type="radio" name="f_6" value="छ" /></td><td><input type="radio" name="f_6" value="छैन" /></td><td><input type="radio" name="f_6" value="सामान्य" /></td></tr>
+                                    <tr><td>धुम्रपान निषेध संकेत</td><td><input type="radio" name="f_7" value="छ" /></td><td><input type="radio" name="f_7" value="छैन" /></td><td><input type="radio" name="f_7" value="सामान्य" /></td></tr>
+                                    <tr><td>चमेना गृह</td><td><input type="radio" name="f_8" value="छ" /></td><td><input type="radio" name="f_8" value="छैन" /></td><td><input type="radio" name="f_8" value="सामान्य" /></td></tr>
+                                    <tr><td>उजुरी पेटिका</td><td><input type="radio" name="f_9" value="छ" /></td><td><input type="radio" name="f_9" value="छैन" /></td><td><input type="radio" name="f_9" value="सामान्य" /></td></tr>
+                                    <tr><td>Website, Social Media</td><td><input type="radio" name="f_10" value="अध्यावधिक" /></td><td><input type="radio" name="f_10" value="छैन" /></td><td><input type="radio" name="f_10" value="सामान्य" /></td></tr>
+                                </tbody>
+                            </table>
+
+                            <div class="form-section-title">१४–१८. विवरणात्मक जानकारी र दरबन्दी</div>
+                            <table class="form-table">
+                                <tr><td class="form-label-cell">१४. मुख्य सेवाहरू</td><td><div class="voice-input-wrapper"><textarea id="m_main_services" name="m_main_services" rows="2"></textarea><button type="button" class="voice-btn" data-voice-target="m_main_services">🎤</button><button type="button" class="clear-btn" data-clear-target="m_main_services">✕</button></div></td></tr>
+                                <tr><td class="form-label-cell">१५. मूलभूत समस्या/अनियमितता</td><td><div class="voice-input-wrapper"><textarea id="m_problems" name="m_problems" rows="2"></textarea><button type="button" class="voice-btn" data-voice-target="m_problems">🎤</button><button type="button" class="clear-btn" data-clear-target="m_problems">✕</button></div></td></tr>
+                                <tr><td class="form-label-cell">१६. अपनाएका सुधारका उपायहरू</td><td><div class="voice-input-wrapper"><textarea id="m_measures" name="m_measures" rows="2"></textarea><button type="button" class="voice-btn" data-voice-target="m_measures">🎤</button><button type="button" class="clear-btn" data-clear-target="m_measures">✕</button></div></td></tr>
+                            </table>
+                            <table class="form-table">
+                                <tr>
+                                    <td class="form-label-cell">कुल दरबन्दी</td><td><input type="number" name="d_total" min="0" /></td>
+                                    <td class="form-label-cell">कार्यरत संख्या</td><td><input type="number" name="d_working" min="0" /></td>
+                                </tr>
+                                <tr>
+                                    <td class="form-label-cell">रिक्त</td><td><input type="number" name="d_vacant" min="0" /></td>
+                                    <td class="form-label-cell">रमाना लिन बाँकी</td><td><input type="number" name="d_pending" min="0" /></td>
+                                </tr>
+                                <tr>
+                                    <td class="form-label-cell">पद भन्दा बढी कर्मचारी</td><td><input type="number" name="d_excess" min="0" /></td>
+                                    <td class="form-label-cell">१८. अनुगमनकर्ताको टिप्पणी</td><td><div class="voice-input-wrapper"><textarea id="m_comment" name="m_comment" rows="2"></textarea><button type="button" class="voice-btn" data-voice-target="m_comment">🎤</button></div></td>
+                                </tr>
+                                <tr>
+                                    <td class="form-label-cell">अनुगमनकर्ताको नाम</td><td><input type="text" name="monitor_name" /></td>
+                                    <td class="form-label-cell">पद</td><td><input type="text" name="monitor_rank" /></td>
+                                </tr>
+                            </table>
+
+                            <div class="form-submit-row">
+                                <button type="button" id="submitMonitoring" class="btn btn-primary">अनुगमन फारम सुरक्षित गर्नुहोस्</button>
+                            </div>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- ==================== 4. ATTENDANCE FORM TAB ==================== -->
+                <section id="attendance-tab" class="app-panel">
+                    <div class="card">
+                        <div class="form-doc-header">
+                            <h2>समय पालना / अनुपस्थिति र पोशाक अनुगमन फाराम</h2>
+                            <p>राष्ट्रिय सतर्कता केन्द्र • कर्मचारी समय तथा पोशाक अनुगमन</p>
+                        </div>
+                        <form id="attendanceForm">
+                            <div class="form-section-title">स्थान र कार्यालयको विवरण</div>
+                            <table class="form-table">
+                                <tr>
+                                    <td class="form-label-cell">प्रदेश *</td><td><select name="a_pradesh" id="a_pradesh" required><option value="">प्रदेश छान्नुहोस्</option></select></td>
+                                    <td class="form-label-cell">जिल्ला *</td><td><select name="a_jilla" id="a_jilla" required><option value="">जिल्ला छान्नुहोस्</option></select></td>
+                                </tr>
+                                <tr>
+                                    <td class="form-label-cell">स्थानीय तह *</td><td><select name="a_sthaaniya" id="a_sthaaniya" required><option value="">स्थानीय तह छान्नुहोस्</option></select></td>
+                                    <td class="form-label-cell">कार्यालयको नाम/ठेगाना *</td><td><div class="voice-input-wrapper"><input type="text" id="a_office" name="a_office" required /><button type="button" class="voice-btn" data-voice-target="a_office">🎤</button></div></td>
+                                </tr>
+                                <tr>
+                                    <td class="form-label-cell">अनुगमन मिति *</td><td><input type="text" id="a_date" name="a_date" class="nepali-date-input" readonly required /></td>
+                                    <td class="form-label-cell">अनुगमन समय</td><td><input type="time" name="a_time" /></td>
+                                </tr>
+                                <tr>
+                                    <td class="form-label-cell">कार्यालयको फोन नं.</td><td><input type="text" name="a_phone" /></td>
+                                    <td class="form-label-cell">कुल दरबन्दी</td><td><input type="number" name="a_total_staff" min="0" /></td>
+                                </tr>
+                                <tr>
+                                    <td class="form-label-cell">हाल कार्यरत</td><td><input type="number" name="a_working_staff" min="0" /></td>
+                                    <td class="form-label-cell">रिक्त</td><td><input type="number" name="a_vacant_staff" min="0" /></td>
+                                </tr>
+                            </table>
+
+                            <div class="form-section-title">कर्मचारीहरूको विवरण (अनुपस्थिति / पोशाक पालना नगरेका)</div>
+                            <div class="table-scroll">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr><th>विवरण प्रकार</th><th>पद</th><th>संकेत नं.</th><th>कर्मचारीको नाम</th><th>कैफियत / मिति</th><th>हटाउनुहोस्</th></tr>
+                                    </thead>
+                                    <tbody id="attendanceEntryBody"></tbody>
+                                </table>
+                            </div>
+                            <div style="margin:10px 0 18px;">
+                                <button type="button" id="addAttendanceRowBtn" class="btn btn-secondary btn-sm">+ कर्मचारी थप्नुहोस्</button>
+                            </div>
+
+                            <div class="form-section-title">अनुगमन टोली र कार्यालय अधिकृतको विवरण</div>
+                            <table class="form-table">
+                                <tr>
+                                    <td class="form-label-cell">अनुगमन टोली प्रमुखको नाम</td><td><input type="text" name="a_monitor_name" /></td>
+                                    <td class="form-label-cell">पद</td><td><input type="text" name="a_monitor_rank" /></td>
+                                </tr>
+                                <tr>
+                                    <td class="form-label-cell">कार्यालय अधिकृतको नाम</td><td><input type="text" name="a_office_officer" /></td>
+                                    <td class="form-label-cell">पद</td><td><input type="text" name="a_office_rank" /></td>
+                                </tr>
+                            </table>
+
+                            <div class="form-submit-row">
+                                <button type="button" id="submitAttendance" class="btn btn-primary">अनुगमन फारम सुरक्षित गर्नुहोस्</button>
+                            </div>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- ==================== 5. PROJECT MONITORING FORM TAB ==================== -->
+                <section id="project-monitoring-tab" class="app-panel">
+                    <div class="card">
+                        <div class="form-doc-header">
+                            <h2>विकास निर्माण आयोजना अनुगमन/निरीक्षण फारम</h2>
+                            <p>राष्ट्रिय सतर्कता केन्द्र • भौतिक र वित्तीय प्रगति अनुगमन</p>
+                        </div>
+                        <form id="projectMonitoringForm">
+                            <div class="form-section-title">क. आयोजनाको साधारण विवरण</div>
+                            <table class="form-table">
+                                <tr><td class="form-label-cell">१. आयोजनाको नाम *</td><td colspan="3"><div class="voice-input-wrapper"><input type="text" id="pm_project_name" name="pm_project_name" required /><button type="button" class="voice-btn" data-voice-target="pm_project_name">🎤</button></div></td></tr>
+                                <tr>
+                                    <td class="form-label-cell">प्रदेश *</td><td><select name="pm_pradesh" id="pm_pradesh" required><option value="">प्रदेश छान्नुहोस्</option></select></td>
+                                    <td class="form-label-cell">जिल्ला *</td><td><select name="pm_jilla" id="pm_jilla" required><option value="">जिल्ला छान्नुहोस्</option></select></td>
+                                </tr>
+                                <tr>
+                                    <td class="form-label-cell">स्थानीय तह *</td><td><select name="pm_sthaaniya_taha" id="pm_sthaaniya_taha" required><option value="">स्थानीय तह छान्नुहोस्</option></select></td>
+                                    <td class="form-label-cell">वडा नं.</td><td><input type="text" id="pm_ward_no" name="pm_ward_no" /></td>
+                                </tr>
+                                <tr>
+                                    <td class="form-label-cell">कार्यान्वयन गर्ने निकाय *</td><td><input type="text" id="pm_implementing_agency" name="pm_implementing_agency" required /></td>
+                                    <td class="form-label-cell">ठेकेदार / निर्माण व्यवसायी *</td><td><input type="text" id="pm_contractor_name" name="pm_contractor_name" required /></td>
+                                </tr>
+                                <tr>
+                                    <td class="form-label-cell">सम्झौता नं. *</td><td><input type="text" id="pm_agreement_no" name="pm_agreement_no" required /></td>
+                                    <td class="form-label-cell">सम्झौता मिति *</td><td><input type="text" id="pm_agreement_date" name="pm_agreement_date" class="nepali-date-input" readonly required /></td>
+                                </tr>
+                                <tr>
+                                    <td class="form-label-cell">सुरु मिति *</td><td><input type="text" id="pm_start_date" name="pm_start_date" class="nepali-date-input" readonly required /></td>
+                                    <td class="form-label-cell">अपेक्षित सम्पन्न मिति *</td><td><input type="text" id="pm_expected_end_date" name="pm_expected_end_date" class="nepali-date-input" readonly required /></td>
+                                </tr>
+                                <tr>
+                                    <td class="form-label-cell">स्वीकृत लागत (रु. लाखमा) *</td><td><input type="number" step="0.01" id="pm_approved_cost" name="pm_approved_cost" required /></td>
+                                    <td class="form-label-cell">खर्च रकम (रु. लाखमा) *</td><td><input type="number" step="0.01" id="pm_spent_amount" name="pm_spent_amount" required /><div id="pmFinancialRatioPreview" class="cell-sub mono-num"></div></td>
+                                </tr>
+                                <tr>
+                                    <td class="form-label-cell">भौतिक प्रगति (%) *</td><td><input type="number" id="pm_physical_progress" name="pm_physical_progress" min="0" max="100" required /></td>
+                                    <td class="form-label-cell">अनुगमन मिति *</td><td><input type="text" id="pm_monitoring_date" name="pm_monitoring_date" class="nepali-date-input" readonly required /></td>
+                                </tr>
+                                <tr>
+                                    <td class="form-label-cell">अनुगमन टोली (नाम, पद) *</td><td colspan="3"><textarea id="pm_monitoring_team" name="pm_monitoring_team" rows="2" required></textarea></td>
+                                </tr>
+                            </table>
+
+                            <div class="form-section-title">ख. उद्देश्य तथा लक्ष्य सम्बन्धी</div>
+                            <table class="form-table">
+                                <thead><tr><th>अनुगमनका विषय</th><th>छ</th><th>छैन</th><th>कैफियत</th></tr></thead>
+                                <tbody>
+                                    <tr><td>निर्धारित उद्देश्य अनुरूप कार्यान्वयन भए नभएको</td><td><input type="radio" name="pm_obj_1" value="छ" /></td><td><input type="radio" name="pm_obj_1" value="छैन" /></td><td><input type="text" name="pm_obj_1_remark" /></td></tr>
+                                    <tr><td>आयोजनाको लक्ष्य स्पष्ट तोकिए नतोकिएको</td><td><input type="radio" name="pm_obj_2" value="छ" /></td><td><input type="radio" name="pm_obj_2" value="छैन" /></td><td><input type="text" name="pm_obj_2_remark" /></td></tr>
+                                    <tr><td>तोकिएको लक्ष्य अनुरूप कार्य प्रगति भए नभएको</td><td><input type="radio" name="pm_obj_3" value="छ" /></td><td><input type="radio" name="pm_obj_3" value="छैन" /></td><td><input type="text" name="pm_obj_3_remark" /></td></tr>
+                                    <tr><td>सम्भाव्यता अध्ययन गरिए नगरिएको</td><td><input type="radio" name="pm_obj_4" value="छ" /></td><td><input type="radio" name="pm_obj_4" value="छैन" /></td><td><input type="text" name="pm_obj_4_remark" /></td></tr>
+                                </tbody>
+                            </table>
+
+                            <div class="form-section-title">ग. गुणस्तर तथा प्राविधिक पक्ष</div>
+                            <table class="form-table">
+                                <thead><tr><th>अनुगमनका विषय</th><th>छ</th><th>छैन</th><th>कैफियत</th></tr></thead>
+                                <tbody>
+                                    <tr><td>डिजाइन/प्रारुप मापदण्ड अनुसारको भए नभएको</td><td><input type="radio" name="pm_quality_1" value="छ" /></td><td><input type="radio" name="pm_quality_1" value="छैन" /></td><td><input type="text" name="pm_quality_1_remark" /></td></tr>
+                                    <tr><td>निर्माण सामग्री स्पेसिफिकेशन अनुरूप भए नभएको</td><td><input type="radio" name="pm_quality_2" value="छ" /></td><td><input type="radio" name="pm_quality_2" value="छैन" /></td><td><input type="text" name="pm_quality_2_remark" /></td></tr>
+                                    <tr><td>प्रचलित कानून र निर्देशिका बमोजिम भए नभएको</td><td><input type="radio" name="pm_quality_3" value="छ" /></td><td><input type="radio" name="pm_quality_3" value="छैन" /></td><td><input type="text" name="pm_quality_3_remark" /></td></tr>
+                                    <tr><td>प्रयोगशाला परीक्षण (Lab Test) गरिए नगरिएको</td><td><input type="radio" name="pm_quality_4" value="छ" /></td><td><input type="radio" name="pm_quality_4" value="छैन" /></td><td><input type="text" name="pm_quality_4_remark" /></td></tr>
+                                </tbody>
+                            </table>
+
+                            <div class="form-section-title">घ. आर्थिक तथा समय व्यवस्थापन</div>
+                            <table class="form-table">
+                                <thead><tr><th>अनुगमनका विषय</th><th>छ</th><th>छैन</th><th>कैफियत</th></tr></thead>
+                                <tbody>
+                                    <tr><td>बजेट विनियोजन र निकासा समयमै भएको</td><td><input type="radio" name="pm_economic_1" value="छ" /></td><td><input type="radio" name="pm_economic_1" value="छैन" /></td><td><input type="text" name="pm_economic_1_remark" /></td></tr>
+                                    <tr><td>समय तालिका अनुसार काम अगाडि बढेको</td><td><input type="radio" name="pm_economic_2" value="छ" /></td><td><input type="radio" name="pm_economic_2" value="छैन" /></td><td><input type="text" name="pm_economic_2_remark" /></td></tr>
+                                    <tr><td>अनुमानित लागतभित्रै सम्पन्न हुने देखिएको</td><td><input type="radio" name="pm_economic_3" value="छ" /></td><td><input type="radio" name="pm_economic_3" value="छैन" /></td><td><input type="text" name="pm_economic_3_remark" /></td></tr>
+                                    <tr><td>म्याद थप वा लागत वृद्धि भएको</td><td><input type="radio" name="pm_economic_4" value="छ" /></td><td><input type="radio" name="pm_economic_4" value="छैन" /></td><td><input type="text" name="pm_economic_4_remark" /></td></tr>
+                                </tbody>
+                            </table>
+
+                            <div class="form-section-title">ङ. खरिद प्रक्रिया र च. उपलब्धि / दिगोपन</div>
+                            <table class="form-table">
+                                <thead><tr><th>अनुगमनका विषय</th><th>छ</th><th>छैन</th><th>कैफियत</th></tr></thead>
+                                <tbody>
+                                    <tr><td>खरिद प्रक्रिया पारदर्शी ढंगले भए नभएको</td><td><input type="radio" name="pm_procurement_1" value="छ" /></td><td><input type="radio" name="pm_procurement_1" value="छैन" /></td><td><input type="text" name="pm_procurement_1_remark" /></td></tr>
+                                    <tr><td>खरिद ऐन/नियम बमोजिम प्रक्रिया पूरा भएको</td><td><input type="radio" name="pm_procurement_2" value="छ" /></td><td><input type="radio" name="pm_procurement_2" value="छैन" /></td><td><input type="text" name="pm_procurement_2_remark" /></td></tr>
+                                    <tr><td>ठेक्का सम्झौता र बीमा/जमानतपत्र यथोचित रहेको</td><td><input type="radio" name="pm_procurement_3" value="छ" /></td><td><input type="radio" name="pm_procurement_3" value="छैन" /></td><td><input type="text" name="pm_procurement_3_remark" /></td></tr>
+                                    <tr><td>अपेक्षित उपलब्धि हासिल हुने देखिएको</td><td><input type="radio" name="pm_achievement_1" value="छ" /></td><td><input type="radio" name="pm_achievement_1" value="छैन" /></td><td><input type="text" name="pm_achievement_1_remark" /></td></tr>
+                                    <tr><td>आयोजनाको दिगोपन सुनिश्चित भए नभएको</td><td><input type="radio" name="pm_achievement_2" value="छ" /></td><td><input type="radio" name="pm_achievement_2" value="छैन" /></td><td><input type="text" name="pm_achievement_2_remark" /></td></tr>
+                                    <tr><td>लागतको प्रभावकारिता रहे नरहेको</td><td><input type="radio" name="pm_achievement_3" value="छ" /></td><td><input type="radio" name="pm_achievement_3" value="छैन" /></td><td><input type="text" name="pm_achievement_3_remark" /></td></tr>
+                                    <tr><td>मर्मत-सम्भार जिम्मेवारी स्पष्ट तोकिएको</td><td><input type="radio" name="pm_achievement_4" value="छ" /></td><td><input type="radio" name="pm_achievement_4" value="छैन" /></td><td><input type="text" name="pm_achievement_4_remark" /></td></tr>
+                                </tbody>
+                            </table>
+
+                            <div class="form-section-title">छ. समग्र अवलोकन तथा ज. सिफारिस</div>
+                            <table class="form-table">
+                                <tr><td class="form-label-cell">समग्र कैफियत / अवलोकन</td><td><div class="voice-input-wrapper"><textarea id="pm_overall_remark" name="pm_overall_remark" rows="2"></textarea><button type="button" class="voice-btn" data-voice-target="pm_overall_remark">🎤</button></div></td></tr>
+                                <tr><td class="form-label-cell">सुझाव / सिफारिस</td><td><div class="voice-input-wrapper"><textarea id="pm_recommendation" name="pm_recommendation" rows="2"></textarea><button type="button" class="voice-btn" data-voice-target="pm_recommendation">🎤</button></div></td></tr>
+                            </table>
+
+                            <div class="form-submit-row">
+                                <button type="button" id="submitProjectMonitoring" class="btn btn-primary">आयोजना अनुगमन फारम सुरक्षित गर्नुहोस्</button>
+                            </div>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- ==================== 6. SCHEDULE TAB ==================== -->
+                <section id="schedule-tab" class="app-panel">
+                    <div class="kpi-grid">
+                        <div class="kpi-card"><div class="kpi-label">जम्मा तालिका</div><div id="schedTotalCount" class="kpi-value mono-num">०</div></div>
+                        <div class="kpi-card kpi-success"><div class="kpi-label">पूरा भएको</div><div id="schedCompletedCount" class="kpi-value mono-num">०</div></div>
+                        <div class="kpi-card kpi-info"><div class="kpi-label">योजना बनाइएको</div><div id="schedPendingCount" class="kpi-value mono-num">०</div></div>
+                        <div class="kpi-card kpi-danger"><div class="kpi-label">ढिला भएको</div><div id="schedOverdueCount" class="kpi-value mono-num">०</div></div>
+                        <div class="kpi-card"><div class="kpi-label">चलिरहेको</div><div id="schedInProgressCount" class="kpi-value mono-num">०</div></div>
+                    </div>
+
+                    <div class="card">
+                        <div id="scheduleFormToggle" class="card-header" style="cursor:pointer; margin-bottom:0;">
+                            <h3 class="card-title">+ नयाँ अनुगमन तालिका बनाउनुहोस्</h3>
+                            <span id="scheduleFormArrow">▼</span>
+                        </div>
+                        <div id="scheduleFormBody" style="display:none; margin-top:14px;">
+                            <form id="scheduleForm">
+                                <div class="form-grid">
+                                    <div class="field-group"><label for="sched_type">अनुगमन प्रकार *</label><select id="sched_type" required><option value="">प्रकार छान्नुहोस्</option><option value="कार्यालय अनुगमन">कार्यालय अनुगमन</option><option value="समय/पोशाक अनुगमन">समय/पोशाक अनुगमन</option><option value="आयोजना अनुगमन">आयोजना अनुगमन</option><option value="सर्वेक्षण">सर्वेक्षण</option></select></div>
+                                    <div class="field-group"><label for="sched_pradesh">प्रदेश</label><select id="sched_pradesh"><option value="">प्रदेश छान्नुहोस्</option></select></div>
+                                    <div class="field-group"><label for="sched_jilla">जिल्ला</label><select id="sched_jilla"><option value="">जिल्ला छान्नुहोस्</option></select></div>
+                                    <div class="field-group"><label for="sched_sthaaniya">स्थानीय तह</label><select id="sched_sthaaniya"><option value="">स्थानीय तह छान्नुहोस्</option></select></div>
+                                    <div class="field-group"><label for="sched_office">कार्यालय / आयोजनाको नाम *</label><input type="text" id="sched_office" required /></div>
+                                    <div class="field-group"><label for="sched_date">मिति (वि.सं.) *</label><input type="text" id="sched_date" class="nepali-date-input" readonly required /></div>
+                                    <div class="field-group"><label for="sched_time">समय</label><input type="time" id="sched_time" /></div>
+                                    <div class="field-group"><label for="sched_assigned_to">अनुगमनकर्ता</label><input type="text" id="sched_assigned_to" /></div>
+                                    <div class="field-group"><label for="sched_repeat">दोहोरिने</label><select id="sched_repeat"><option value="एकपटक">एकपटक</option><option value="साप्ताहिक">साप्ताहिक</option><option value="मासिक">मासिक</option><option value="त्रैमासिक">त्रैमासिक</option></select></div>
+                                    <div class="field-group"><label for="sched_priority">प्राथमिकता</label><select id="sched_priority"><option value="मध्यम">मध्यम</option><option value="उच्च">उच्च</option><option value="न्यून">न्यून</option></select></div>
+                                    <div class="field-group"><label for="sched_remark">टिप्पणी</label><input type="text" id="sched_remark" /></div>
+                                </div>
+                                <div style="margin-top:12px;"><button type="button" id="submitSchedule" class="btn btn-primary">तालिका सुरक्षित गर्नुहोस्</button></div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">अनुगमन तालिका सूची</h3>
+                            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                                <select id="schedFilterType" style="width:auto;"><option value="">सबै प्रकार</option><option value="कार्यालय अनुगमन">कार्यालय अनुगमन</option><option value="समय/पोशाक अनुगमन">समय/पोशाक अनुगमन</option><option value="आयोजना अनुगमन">आयोजना अनुगमन</option><option value="सर्वेक्षण">सर्वेक्षण</option></select>
+                                <select id="schedFilterStatus" style="width:auto;"><option value="">सबै स्थिति</option><option value="योजना बनाइएको">योजना बनाइएको</option><option value="सम्पन्न">सम्पन्न</option><option value="ढिला भएको">ढिला भएको</option></select>
+                                <input type="search" id="schedSearchInput" placeholder="खोज..." style="width:180px;" />
+                                <button type="button" id="refreshSchedulesBtn" class="btn btn-secondary btn-sm">ताजा गर्नुहोस्</button>
+                            </div>
+                        </div>
+                        <div id="scheduleListContainer"></div>
+                    </div>
+                </section>
+
+                <!-- ==================== 7. USER MANAGEMENT (ADMIN) ==================== -->
+                <section id="user-management-tab" class="app-panel">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">प्रयोगकर्ता व्यवस्थापन</h3>
+                            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                                <input type="search" id="userSearchInput" placeholder="प्रयोगकर्ता खोज..." style="width:200px;" />
+                                <button type="button" id="loadUsersBtn" class="btn btn-secondary btn-sm">सबै प्रयोगकर्ता</button>
+                                <button type="button" id="loadPendingRegBtn" class="btn btn-secondary btn-sm">दर्ता अनुरोध</button>
+                                <button type="button" id="loadResetReqBtn" class="btn btn-secondary btn-sm">पासवर्ड रिसेट</button>
+                                <button type="button" id="openCreateUserModalBtn" class="btn btn-primary btn-sm">+ नयाँ प्रयोगकर्ता</button>
+                            </div>
+                        </div>
+                        <div id="pendingRequestsContainer" style="margin-bottom:14px;"></div>
+                        <div id="usersTableContainer"></div>
+                    </div>
+                </section>
+
+                <!-- ==================== 8. AUDIT LOG (ADMIN) ==================== -->
+                <section id="audit-log-tab" class="app-panel">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">प्रणाली अडिट लग</h3>
+                            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                                <input type="search" id="auditSearchInput" placeholder="लग खोज्नुहोस्..." style="width:210px;" />
+                                <button type="button" id="loadAuditLogBtn" class="btn btn-secondary btn-sm">ताजा गर्नुहोस्</button>
+                                <button type="button" id="clearAuditLogBtn" class="btn btn-danger btn-sm">लग खाली गर्नुहोस्</button>
+                            </div>
+                        </div>
+                        <div id="auditLogTableContainer"></div>
+                    </div>
+                </section>
+
+                <!-- ==================== 9. SETTINGS (ADMIN) ==================== -->
+                <section id="settings-tab" class="app-panel">
+                    <div class="card" style="max-width:680px;">
+                        <div class="card-header"><h3 class="card-title">प्रणाली सेटिङ्गस्</h3></div>
+                        <div class="field-group">
+                            <label for="settingsThemeSelect">चार्ट रङ थिम</label>
+                            <select id="settingsThemeSelect">
+                                <option value="default">डिफल्ट थिम</option>
+                                <option value="ocean">ओसन थिम</option>
+                                <option value="modern">मोडर्न थिम</option>
+                                <option value="forest">फरेस्ट थिम</option>
+                                <option value="sunset">सनसेट थिम</option>
+                                <option value="vibrant">भाइब्रेन्ट थिम</option>
+                            </select>
+                        </div>
+                        <div class="field-group">
+                            <label class="check-inline"><input type="checkbox" id="settingsDarkMode" /> अँध्यारो मोड (Dark Mode)</label>
+                        </div>
+                        <div class="field-group">
+                            <label class="check-inline"><input type="checkbox" id="settingsAutoRefresh" /> प्रत्येक ३० सेकेन्डमा स्वतः डाटा ताजा गर्नुहोस्</label>
+                        </div>
+                        <div style="margin-top:18px; padding-top:14px; border-top:1px solid var(--border); display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                            <span>सिङ्क हुन बाँकी अफलाइन रेकर्ड: <strong id="pendingSyncCount" class="mono-num">0</strong></span>
+                            <button type="button" id="manualSyncBtn" class="btn btn-primary btn-sm">अहिले सिङ्क गर्नुहोस्</button>
+                            <button type="button" id="clearCacheBtn" class="btn btn-secondary btn-sm">स्थानीय क्यास सफा गर्नुहोस्</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== 10. CHANGE PASSWORD TAB ==================== -->
+                <section id="change-password-tab" class="app-panel">
+                    <div class="card" style="max-width:480px;">
+                        <div class="card-header"><h3 class="card-title">पासवर्ड परिवर्तन</h3></div>
+                        <form id="dashboardChangePasswordForm">
+                            <div class="field-group"><label for="dashCurrentPassword">हालको पासवर्ड</label><input type="password" id="dashCurrentPassword" required /></div>
+                            <div class="field-group"><label for="dashNewPassword">नयाँ पासवर्ड (कम्तीमा ६ अक्षर)</label><input type="password" id="dashNewPassword" minlength="6" required /></div>
+                            <div class="field-group"><label for="dashConfirmPassword">नयाँ पासवर्ड पुन: लेख्नुहोस्</label><input type="password" id="dashConfirmPassword" minlength="6" required /></div>
+                            <button type="submit" class="btn btn-primary">पासवर्ड अद्यावधिक गर्नुहोस्</button>
+                        </form>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- ==================== MODALS & OVERLAYS ==================== -->
+    <div id="signupModal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header"><h3>नयाँ प्रयोगकर्ता दर्ता अनुरोध</h3><button type="button" id="closeSignupModalBtn" class="btn-icon-sm">✕</button></div>
+            <form id="signupForm" class="modal-body">
+                <div class="form-grid">
+                    <div class="field-group"><label for="signupFullName">पूरा नाम *</label><input type="text" id="signupFullName" required /></div>
+                    <div class="field-group"><label for="signupEmail">इमेल (युजरनेम) *</label><input type="email" id="signupEmail" required /></div>
+                    <div class="field-group"><label for="signupMobile">मोबाइल नं. *</label><input type="text" id="signupMobile" required /></div>
+                    <div class="field-group"><label for="signupMinistry">मन्त्रालय / प्रदेश *</label><select id="signupMinistry" required><option value="">छान्नुहोस्</option></select></div>
+                    <div class="field-group"><label for="signupProvince">प्रदेश *</label><select id="signupProvince" required><option value="">प्रदेश छान्नुहोस्</option></select></div>
+                    <div class="field-group"><label for="signupDistrict">जिल्ला *</label><select id="signupDistrict" required><option value="">जिल्ला छान्नुहोस्</option></select></div>
+                    <div class="field-group"><label for="signupLocalLevel">स्थानीय तह</label><select id="signupLocalLevel"><option value="">स्थानीय तह छान्नुहोस्</option></select></div>
+                    <div class="field-group"><label for="signupOffice">कार्यालयको नाम *</label><input type="text" id="signupOffice" required /></div>
+                </div>
+                <div style="margin-top:14px; text-align:right;"><button type="submit" class="btn btn-primary">दर्ता अनुरोध पठाउनुहोस्</button></div>
+            </form>
+        </div>
+    </div>
+
+    <div id="forgotModal" class="modal-overlay">
+        <div class="modal-box modal-sm">
+            <div class="modal-header"><h3>पासवर्ड रिसेट अनुरोध</h3><button type="button" id="closeForgotModalBtn" class="btn-icon-sm">✕</button></div>
+            <form id="forgotForm" class="modal-body">
+                <div class="field-group"><label for="forgotUsername">युजरनेम वा इमेल</label><input type="text" id="forgotUsername" required /></div>
+                <button type="submit" class="btn btn-primary" style="width:100%;">अस्थायी पासवर्ड अनुरोध पठाउनुहोस्</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="authChangePasswordModal" class="modal-overlay">
+        <div class="modal-box modal-sm">
+            <div class="modal-header"><h3>पासवर्ड परिवर्तन अनिवार्य</h3><button type="button" id="closeAuthChangePwBtn" class="btn-icon-sm">✕</button></div>
+            <form id="authChangePasswordForm" class="modal-body">
+                <div class="field-group"><label for="authCurrentPassword">अस्थायी / हालको पासवर्ड</label><input type="password" id="authCurrentPassword" required /></div>
+                <div class="field-group"><label for="authNewPassword">नयाँ पासवर्ड</label><input type="password" id="authNewPassword" minlength="6" required /></div>
+                <div class="field-group"><label for="authConfirmPassword">पुन: लेख्नुहोस्</label><input type="password" id="authConfirmPassword" minlength="6" required /></div>
+                <button type="submit" class="btn btn-primary" style="width:100%;">पासवर्ड सुरक्षित गरी लगइन गर्नुहोस्</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="userFormModal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header"><h3 id="userFormTitle">प्रयोगकर्ता विवरण</h3><button type="button" id="closeUserFormModalBtn" class="btn-icon-sm">✕</button></div>
+            <form id="userForm" class="modal-body">
+                <div class="form-grid">
+                    <div class="field-group"><label for="ufUsername">युजरनेम *</label><input type="text" id="ufUsername" required /></div>
+                    <div class="field-group" id="ufPasswordGroup"><label for="ufPassword">पासवर्ड</label><input type="password" id="ufPassword" /></div>
+                    <div class="field-group"><label for="ufFullName">पूरा नाम *</label><input type="text" id="ufFullName" required /></div>
+                    <div class="field-group"><label for="ufEmail">इमेल</label><input type="email" id="ufEmail" /></div>
+                    <div class="field-group"><label for="ufMobile">मोबाइल</label><input type="text" id="ufMobile" /></div>
+                    <div class="field-group"><label for="ufRole">भूमिका</label><select id="ufRole"><option value="user">Local User</option><option value="district_admin">District Admin</option><option value="province_admin">Province Admin</option><option value="admin">Admin</option></select></div>
+                    <div class="field-group"><label for="ufMinistry">मन्त्रालय</label><select id="ufMinistry"><option value="">छान्नुहोस्</option></select></div>
+                    <div class="field-group"><label for="ufProvince">प्रदेश</label><select id="ufProvince"><option value="">प्रदेश छान्नुहोस्</option></select></div>
+                    <div class="field-group"><label for="ufDistrict">जिल्ला</label><select id="ufDistrict"><option value="">जिल्ला छान्नुहोस्</option></select></div>
+                    <div class="field-group"><label for="ufLocalLevel">स्थानीय तह</label><select id="ufLocalLevel"><option value="">स्थानीय तह छान्नुहोस्</option></select></div>
+                    <div class="field-group"><label for="ufOfficeName">कार्यालय</label><input type="text" id="ufOfficeName" /></div>
+                    <div class="field-group"><label for="ufStatus">स्थिति</label><select id="ufStatus"><option value="active">Active</option><option value="pending">Pending</option></select></div>
+                </div>
+                <div style="margin-top:14px; text-align:right;"><button type="submit" class="btn btn-primary">सुरक्षित गर्नुहोस्</button></div>
+            </form>
+        </div>
+    </div>
+
+    <div id="aiSummaryModal" class="modal-overlay">
+        <div class="modal-box modal-lg">
+            <div class="modal-header">
+                <h3 id="aiSummaryTitle">AI विश्लेषण र सुधार सुझाव</h3>
+                <div style="display:flex; gap:8px;">
+                    <button type="button" id="saveAiSummaryBtn" class="btn btn-secondary btn-sm">Google Sheet मा सेभ</button>
+                    <button type="button" id="closeAiSummaryBtn" class="btn-icon-sm">✕</button>
+                </div>
+            </div>
+            <div id="aiSummaryContent" class="modal-body"></div>
+        </div>
+    </div>
+
+    <div id="statusSummaryModal" class="modal-overlay">
+        <div class="modal-box modal-lg">
+            <div class="modal-header"><h3>समग्र स्थिति सारांश</h3><button type="button" id="closeStatusSummaryBtn" class="btn-icon-sm">✕</button></div>
+            <div id="statusSummaryBody" class="modal-body"></div>
+        </div>
+    </div>
+
+    <div id="viewDetailModal" class="modal-overlay">
+        <div class="modal-box modal-lg">
+            <div class="modal-header"><h3>विस्तृत अभिलेख विवरण</h3><button type="button" id="closeViewDetailBtn" class="btn-icon-sm">✕</button></div>
+            <div id="viewDetailBody" class="modal-body"></div>
+        </div>
+    </div>
+
+    <div id="detailedTableModal" class="modal-overlay">
+        <div class="modal-box modal-lg">
+            <div class="modal-header"><h3 id="detailedModalTitle">विस्तृत विवरण</h3><button type="button" id="closeDetailModalBtn" class="btn-icon-sm">✕</button></div>
+            <div id="detailedModalBody" class="modal-body"></div>
+        </div>
+    </div>
+
+    <div id="appDialogModal" class="modal-overlay">
+        <div class="modal-box modal-sm">
+            <div class="modal-header">
+                <div style="display:flex; align-items:center; gap:10px;">
+                    <span id="appDialogTypeBadge" class="dialog-status-badge status-info"></span>
+                    <h3 id="appDialogTitle">सूचना</h3>
+                </div>
+                <button type="button" id="appDialogClose" class="btn-icon-sm">✕</button>
+            </div>
+            <div id="appDialogBody" class="modal-body"></div>
+            <div class="modal-footer">
+                <button type="button" id="appDialogCancel" class="btn btn-secondary btn-sm">रद्द</button>
+                <button type="button" id="appDialogConfirm" class="btn btn-primary btn-sm">ठीक छ</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="loading-card">
+            <div class="spinner"></div>
+            <span class="loading-text">डाटा लोड हुँदैछ...</span>
+        </div>
+    </div>
+
+    <div id="toastContainer" class="toast-container"></div>
+
+    <script type="module" src="/src/main.js"></script>
+</body>
+</html>

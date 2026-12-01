@@ -1,0 +1,6 @@
+{
+  "name": "राष्ट्रिय सतर्कता केन्द्र - अनुगमन र सेवाग्राही सर्वेक्षण",
+  "description": "राष्ट्रिय सतर्कता केन्द्रको कार्यालय अनुगमन, सेवाग्राही सर्वेक्षण, समय पालना तथा आयोजना अनुगमन व्यवस्थापन प्रणाली।",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

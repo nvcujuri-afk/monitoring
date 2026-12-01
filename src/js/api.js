@@ -9,6 +9,19 @@ import { showToast } from './ui.js';
 export const DATA_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxDiQw9gkKzPV2tJSxNnmONdMv2efxUrgalX-baGkpxrRfm8cDf3Y_hxN_tvQIB08jM/exec';
 export const AUTH_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwdJoqszo8rgNY-V2yiUIXndB5TeTIPabBT0D-EWKANZ-d9_3y-snblclYVvpuRQmBx/exec';
 
+export function getDataScriptUrl() {
+    const custom = localStorage.getItem('nvc_data_script_url') || '';
+    return custom.trim() || DATA_SCRIPT_URL;
+}
+
+export function getAuthScriptUrl() {
+    const customAuth = localStorage.getItem('nvc_auth_script_url') || '';
+    if (customAuth.trim()) return customAuth.trim();
+    const customData = localStorage.getItem('nvc_data_script_url') || '';
+    if (customData.trim()) return customData.trim();
+    return AUTH_SCRIPT_URL;
+}
+
 export const STORAGE_KEYS = {
     SURVEY: 'surveyData_nsc_full',
     MONITORING: 'monitoringData_nsc',
@@ -169,7 +182,7 @@ export function normalizeMonitoringRecord(rec) {
 
 export async function requestAppsScript(payload = {}, options = {}) {
     const {
-        url = DATA_SCRIPT_URL,
+        url = getDataScriptUrl(),
         method = 'POST',
         timeoutMs = 30000
     } = options;

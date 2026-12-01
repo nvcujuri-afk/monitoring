@@ -1104,7 +1104,7 @@
 
                 <!-- ==================== 9. SETTINGS (ADMIN) ==================== -->
                 <section id="settings-tab" class="app-panel">
-                    <div class="card" style="max-width:680px;">
+                    <div class="card" style="max-width:720px;">
                         <div class="card-header"><h3 class="card-title">प्रणाली सेटिङ्गस्</h3></div>
                         <div class="field-group">
                             <label for="settingsThemeSelect">चार्ट रङ थिम</label>
@@ -1123,6 +1123,26 @@
                         <div class="field-group">
                             <label class="check-inline"><input type="checkbox" id="settingsAutoRefresh" /> प्रत्येक ३० सेकेन्डमा स्वतः डाटा ताजा गर्नुहोस्</label>
                         </div>
+
+                        <div style="margin-top:20px; padding-top:16px; border-top:1px solid var(--border);">
+                            <h4 style="margin:0 0 8px; font-size:1rem;">Google Sheet (Apps Script Code.gs) डाटाबेस जडान</h4>
+                            <p class="muted-text" style="margin:0 0 12px; font-size:0.86rem;">
+                                तपाईंको Google Sheet मा <code>Code.gs</code> Deploy गरेपछि प्राप्त Web App URL यहाँ राखी परीक्षण गर्नुहोस्। खाली छोडेमा डिफल्ट सर्भर प्रयोग हुनेछ।
+                            </p>
+                            <div class="field-group">
+                                <label for="dataScriptUrlInput">मुख्य Web App URL (डाटा र प्रमाणीकरण)</label>
+                                <input type="url" id="dataScriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+                            </div>
+                            <div class="field-group">
+                                <label for="authScriptUrlInput">छुट्टै लगइन Web App URL (ऐच्छिक)</label>
+                                <input type="url" id="authScriptUrlInput" placeholder="एउटै Code.gs प्रयोग गर्दा खाली छोड्नुहोस्" />
+                            </div>
+                            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                                <button type="button" id="saveAndTestScriptUrlBtn" class="btn btn-primary btn-sm">URL सुरक्षित र जडान परीक्षण गर्नुहोस्</button>
+                                <button type="button" id="resetScriptUrlBtn" class="btn btn-secondary btn-sm">डिफल्ट पुनर्स्थापना</button>
+                            </div>
+                        </div>
+
                         <div style="margin-top:18px; padding-top:14px; border-top:1px solid var(--border); display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
                             <span>सिङ्क हुन बाँकी अफलाइन रेकर्ड: <strong id="pendingSyncCount" class="mono-num">0</strong></span>
                             <button type="button" id="manualSyncBtn" class="btn btn-primary btn-sm">अहिले सिङ्क गर्नुहोस्</button>

@@ -9,7 +9,7 @@ import {
 } from './metadata.js';
 import { toNepaliDigits } from './nepali-calendar.js';
 import {
-    AUTH_SCRIPT_URL, DATA_SCRIPT_URL, STORAGE_KEYS, appState,
+    getDataScriptUrl, getAuthScriptUrl, STORAGE_KEYS, appState,
     requestAppsScript, saveUserSession, getCurrentUserSession,
     clearUserSession, syncPendingData, updatePendingSyncUI
 } from './api.js';
@@ -87,7 +87,7 @@ async function handleLoginSubmit(e) {
         try {
             const res = await requestAppsScript(
                 { action: 'check_login', username, password },
-                { url: AUTH_SCRIPT_URL, method: 'GET', timeoutMs: 22000 }
+                { url: getAuthScriptUrl(), method: 'GET', timeoutMs: 22000 }
             );
             if (res && res.status === 'success' && res.user) {
                 user = res.user;
@@ -153,7 +153,7 @@ async function handleSignupSubmit(e) {
 
     showLoading('दर्ता अनुरोध पठाइँदैछ...');
     try {
-        const res = await requestAppsScript(payload, { url: DATA_SCRIPT_URL, timeoutMs: 25000 });
+        const res = await requestAppsScript(payload, { url: getDataScriptUrl(), timeoutMs: 25000 });
         if (res && res.status === 'success') {
             closeModal('signupModal');
             e.target.reset();
@@ -298,6 +298,44 @@ export function initAdminPanels() {
         [STORAGE_KEYS.SURVEY, STORAGE_KEYS.MONITORING, STORAGE_KEYS.ATTENDANCE, STORAGE_KEYS.PROJECT, STORAGE_KEYS.SCHEDULES].forEach(k => localStorage.removeItem(k));
         showToast('स्थानीय क्यास सफा गरियो।', 'success');
         if (typeof window.refreshAllDashboardData === 'function') window.refreshAllDashboardData();
+    });
+
+    // Google Sheet / Apps Script URL Settings
+    const dataUrlInput = document.getElementById('dataScriptUrlInput');
+    const authUrlInput = document.getElementById('authScriptUrlInput');
+    if (dataUrlInput) dataUrlInput.value = localStorage.getItem('nvc_data_script_url') || '';
+    if (authUrlInput) authUrlInput.value = localStorage.getItem('nvc_auth_script_url') || '';
+
+    document.getElementById('saveAndTestScriptUrlBtn')?.addEventListener('click', async () => {
+        const dUrl = dataUrlInput?.value.trim() || '';
+        const aUrl = authUrlInput?.value.trim() || '';
+        if (dUrl) localStorage.setItem('nvc_data_script_url', dUrl);
+        else localStorage.removeItem('nvc_data_script_url');
+        if (aUrl) localStorage.setItem('nvc_auth_script_url', aUrl);
+        else localStorage.removeItem('nvc_auth_script_url');
+
+        showLoading('Google Sheet जडान परीक्षण गरिँदैछ...');
+        try {
+            const res = await requestAppsScript({ action: 'ping' }, { url: getDataScriptUrl(), method: 'GET', timeoutMs: 20000 });
+            if (res && res.status === 'success') {
+                showToast(`जडान सफल भयो: ${res.spreadsheetName || 'Google Sheet'}`, 'success', 4500);
+                if (typeof window.refreshAllDashboardData === 'function') window.refreshAllDashboardData({ silent: true });
+            } else {
+                throw new Error(res?.message || 'जडान परीक्षण असफल भयो।');
+            }
+        } catch (err) {
+            showToast(err.message || 'Apps Script URL जडान हुन सकेन। Deployment अनुमति (Anyone) जाँच गर्नुहोस्।', 'error', 5000);
+        } finally {
+            hideLoading();
+        }
+    });
+
+    document.getElementById('resetScriptUrlBtn')?.addEventListener('click', () => {
+        localStorage.removeItem('nvc_data_script_url');
+        localStorage.removeItem('nvc_auth_script_url');
+        if (dataUrlInput) dataUrlInput.value = '';
+        if (authUrlInput) authUrlInput.value = '';
+        showToast('डिफल्ट Google Apps Script URL पुनर्स्थापना गरियो।', 'info');
     });
 
     // Dashboard Change Password

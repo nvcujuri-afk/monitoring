@@ -14,6 +14,7 @@ import {
 } from './js/api.js';
 import { initForms, renderScheduleList } from './js/forms.js';
 import { initDashboard, applyDashboardFilters } from './js/dashboard.js';
+import { initPptxReport } from './js/pptx.js';
 import { rerenderAllCharts } from './js/charts.js';
 import { initAuth, initAdminPanels, loadAllUsers, loadAuditLog } from './js/admin.js';
 import {
@@ -33,6 +34,7 @@ document.addEventListener('DOMContentLoaded', () => {
         renderScheduleList();
     });
     initDashboard();
+    initPptxReport();
     initShellControls();
     initRealtimeClock();
     initConnectivityWatchers();

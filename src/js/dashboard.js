@@ -26,7 +26,7 @@ import {
     showLoading, hideLoading, openModal, closeModal, animateCounter
 } from './ui.js';
 
-const SURVEY_QUESTIONS = {
+export const SURVEY_QUESTIONS = {
     janakari_chha: '४.१ नागरिक वडापत्रको जानकारी',
     samay_janakari: '४.२ समय र दस्तूरको जानकारी',
     kaam_bhayeko: '४.३ तोकिएको समयमा काम भयो?',
@@ -43,7 +43,7 @@ const SURVEY_QUESTIONS = {
     yojana_santushti: '१८. योजनाबाट सन्तुष्टि'
 };
 
-const MONITORING_QUESTIONS = {
+export const MONITORING_QUESTIONS = {
     m_q1: '१. नागरिक बडापत्र (डिजिटल/अडियो)',
     m_q2: '२. सेवा प्रक्रिया, कागजात, लागत र समय',
     m_q3: '३. शाखागत व्यवस्था, कोठा नं. र नामावली',
@@ -58,7 +58,7 @@ const MONITORING_QUESTIONS = {
     m_q12: '१२. कार्यालयको सरसफाइको अवस्था'
 };
 
-const MONITORING_FACILITIES = {
+export const MONITORING_FACILITIES = {
     f_1: 'सेवाग्राही सहायता कक्ष (Help Desk)',
     f_2: 'अपाङ्गमैत्री कार्यस्थल',
     f_3: 'प्रतिक्षालय',

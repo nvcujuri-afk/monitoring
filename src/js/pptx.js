@@ -1,6 +1,6 @@
 import PptxGenJS from 'pptxgenjs';
 import { appState } from './api.js';
-import { getVal } from './metadata.js';
+import { getVal, resolveDistrictName } from './metadata.js';
 import { toNepaliDigits } from './nepali-calendar.js';
 import { MONITORING_FACILITIES, MONITORING_QUESTIONS, SURVEY_QUESTIONS } from './dashboard.js';
 import { showToast } from './ui.js';
@@ -735,6 +735,166 @@ function addFacilitySummarySlides(pptx, records) {
     }
 }
 
+function addMonitoringTextSlides(pptx, records, field, slideTitle, colHeader) {
+    const entries = records
+        .map(record => ({
+            office: String(getVal(record, 'm_office') || '').trim() || 'अज्ञात कार्यालय',
+            district: resolveDistrictName(getVal(record, 'm_jilla') || ''),
+            text: String(getVal(record, field) || '').trim()
+        }))
+        .filter(item => item.text);
+
+    if (!entries.length) {
+        const slide = pptx.addSlide({ masterName: 'MASTER_CONTENT' });
+        addSlideTitle(pptx, slide, slideTitle);
+        addReadableTextPanel(pptx, slide, 1.2, 2.2, 10.9, 2.2);
+        slide.addText('डाटा उपलब्ध छैन', {
+            x: 2.0, y: 2.95, w: 9.3, h: 0.55,
+            fontFace: FONT_FACE, fontSize: 22, bold: true, color: COLORS.muted, align: 'center', margin: 0
+        });
+        return;
+    }
+
+    const perSlide = 6;
+    const totalSlides = Math.ceil(entries.length / perSlide);
+    for (let start = 0; start < entries.length; start += perSlide) {
+        const slide = pptx.addSlide({ masterName: 'MASTER_CONTENT' });
+        const pageSuffix = totalSlides > 1 ? ` (${Math.floor(start / perSlide) + 1}/${totalSlides})` : '';
+        addSlideTitle(pptx, slide, `${slideTitle}${pageSuffix}`);
+        addReadableTextPanel(pptx, slide, 0.68, 1.72, 12.0, 5.1);
+
+        slide.addText(`कुल उल्लेख संख्या: ${toNepaliDigits(entries.length)}`, {
+            x: 0.92, y: 1.84, w: 4.5, h: 0.3,
+            fontFace: FONT_FACE, fontSize: 10.5, bold: true, color: COLORS.accent, margin: 0
+        });
+
+        const chunk = entries.slice(start, start + perSlide);
+        const rows = [
+            [
+                { text: 'क्र.सं.', options: { fill: { color: COLORS.navy }, color: COLORS.white, bold: true, fontFace: FONT_FACE, fontSize: 9.5, align: 'center', valign: 'middle' } },
+                { text: 'कार्यालय / जिल्ला', options: { fill: { color: COLORS.navy }, color: COLORS.white, bold: true, fontFace: FONT_FACE, fontSize: 9.5, align: 'left', valign: 'middle' } },
+                { text: colHeader, options: { fill: { color: COLORS.navy }, color: COLORS.white, bold: true, fontFace: FONT_FACE, fontSize: 9.5, align: 'left', valign: 'middle' } }
+            ]
+        ];
+
+        chunk.forEach((item, idx) => {
+            const rowFill = idx % 2 === 0 ? COLORS.white : COLORS.pale;
+            const officeLabel = item.district ? `${item.office}\n(${item.district})` : item.office;
+            rows.push([
+                { text: toNepaliDigits(start + idx + 1), options: { fill: { color: rowFill }, color: COLORS.navy, bold: true, fontFace: FONT_FACE, fontSize: 9, align: 'center', valign: 'middle' } },
+                { text: officeLabel, options: { fill: { color: rowFill }, color: COLORS.ink, bold: true, fontFace: FONT_FACE, fontSize: 9, align: 'left', valign: 'middle' } },
+                { text: item.text, options: { fill: { color: rowFill }, color: COLORS.ink, fontFace: FONT_FACE, fontSize: 9, align: 'left', valign: 'middle' } }
+            ]);
+        });
+
+        slide.addTable(rows, {
+            x: 0.92,
+            y: 2.2,
+            w: 11.52,
+            colW: [0.75, 3.25, 7.52],
+            rowH: 0.65,
+            border: { type: 'solid', color: COLORS.border, pt: 0.6 },
+            margin: [0.04, 0.08, 0.04, 0.08]
+        });
+    }
+}
+
+function parseStaffNumber(value) {
+    const raw = String(value ?? '').trim();
+    if (!raw) return null;
+    const ascii = raw.replace(/[०-९]/g, ch => String(ch.charCodeAt(0) - 0x0966));
+    const parsed = Number(ascii);
+    return Number.isFinite(parsed) ? parsed : null;
+}
+
+function aggregateStaffingMetrics(records) {
+    const seenTimestamps = new Set();
+    const distinctRecords = records.filter(record => {
+        const ts = String(getVal(record, 'timestamp') || '').trim();
+        if (!ts) return true;
+        if (seenTimestamps.has(ts)) return false;
+        seenTimestamps.add(ts);
+        return true;
+    });
+
+    const metrics = [
+        { no: '१', field: 'd_total', label: 'कुल दरबन्दी' },
+        { no: '२', field: 'd_working', label: 'कार्यरत संख्या' },
+        { no: '३', field: 'd_vacant', label: 'रिक्त' },
+        { no: '४', field: 'd_pending', label: 'रमाना लिन बाँकी' },
+        { no: '५', field: 'd_excess', label: 'पदभन्दा बढी कर्मचारी' }
+    ];
+
+    return metrics.map(metric => {
+        let sum = 0;
+        let hasValue = false;
+        distinctRecords.forEach(record => {
+            const num = parseStaffNumber(getVal(record, metric.field));
+            if (num !== null) {
+                sum += num;
+                hasValue = true;
+            }
+        });
+        return {
+            no: metric.no,
+            label: metric.label,
+            displayValue: hasValue ? toNepaliDigits(sum) : '—'
+        };
+    });
+}
+
+function addStaffingSlides(pptx, records) {
+    const title = 'समग्र कार्यालयहरूको कर्मचारी दरबन्दी तथा पदपूर्तिको अवस्था';
+    if (!records.length) {
+        const slide = pptx.addSlide({ masterName: 'MASTER_CONTENT' });
+        addSlideTitle(pptx, slide, title);
+        addReadableTextPanel(pptx, slide, 1.2, 2.2, 10.9, 2.2);
+        slide.addText('डाटा उपलब्ध छैन', {
+            x: 2.0, y: 2.95, w: 9.3, h: 0.55,
+            fontFace: FONT_FACE, fontSize: 22, bold: true, color: COLORS.muted, align: 'center', margin: 0
+        });
+        return;
+    }
+
+    const slide = pptx.addSlide({ masterName: 'MASTER_CONTENT' });
+    addSlideTitle(pptx, slide, title);
+    addReadableTextPanel(pptx, slide, 0.68, 1.72, 12.0, 5.1);
+
+    const uniqueOffices = countUniqueValues(records, r => getVal(r, 'm_office') || getVal(r, 'office'));
+    slide.addText(`अनुगमन गरिएका कार्यालय: ${toNepaliDigits(uniqueOffices)}  •  कुल अनुगमन रेकर्ड: ${toNepaliDigits(records.length)}`, {
+        x: 1.4, y: 1.96, w: 10.5, h: 0.36,
+        fontFace: FONT_FACE, fontSize: 12, bold: true, color: COLORS.accent, align: 'center', fit: 'shrink', margin: 0
+    });
+
+    const summaryItems = aggregateStaffingMetrics(records);
+    const rows = [
+        [
+            { text: 'क्र.सं.', options: { fill: { color: COLORS.navy }, color: COLORS.white, bold: true, fontFace: FONT_FACE, fontSize: 11, align: 'center', valign: 'middle' } },
+            { text: 'विवरण', options: { fill: { color: COLORS.navy }, color: COLORS.white, bold: true, fontFace: FONT_FACE, fontSize: 11, align: 'left', valign: 'middle' } },
+            { text: 'समग्र संख्या', options: { fill: { color: COLORS.navy }, color: COLORS.white, bold: true, fontFace: FONT_FACE, fontSize: 11, align: 'right', valign: 'middle' } }
+        ]
+    ];
+
+    summaryItems.forEach((item, idx) => {
+        const rowFill = idx % 2 === 0 ? COLORS.white : COLORS.pale;
+        rows.push([
+            { text: item.no, options: { fill: { color: rowFill }, color: COLORS.navy, bold: true, fontFace: FONT_FACE, fontSize: 11, align: 'center', valign: 'middle' } },
+            { text: item.label, options: { fill: { color: rowFill }, color: COLORS.ink, bold: true, fontFace: FONT_FACE, fontSize: 11, align: 'left', valign: 'middle' } },
+            { text: item.displayValue, options: { fill: { color: rowFill }, color: COLORS.blue, bold: true, fontFace: FONT_FACE, fontSize: 12.5, align: 'right', valign: 'middle' } }
+        ]);
+    });
+
+    slide.addTable(rows, {
+        x: 1.95,
+        y: 2.52,
+        w: 9.4,
+        colW: [1.15, 5.75, 2.5],
+        rowH: 0.65,
+        border: { type: 'solid', color: COLORS.border, pt: 0.7 },
+        margin: [0.06, 0.12, 0.06, 0.12]
+    });
+}
+
 function sortCountsDescending(counts) {
     const sorted = Array.from(counts.entries()).sort((a, b) => b[1] - a[1]);
     return {
@@ -988,8 +1148,8 @@ async function generateAndDownloadPptx() {
         addSlideTitle(pptx, summarySlide, 'सेवाग्राही सर्वेक्षणको समग्र विवरण');
 
         const totalResponses = appState.filteredSubmissions.length;
-        const uniqueDistricts = countUniqueValues(appState.filteredSubmissions, r => getVal(r, 'district'));
-        const uniqueOffices = countUniqueValues(appState.filteredSubmissions, r => getVal(r, 'office'));
+        const uniqueDistricts = countUniqueValues(appState.filteredSubmissions, r => resolveDistrictName(getVal(r, 'jilla') || getVal(r, 'district')));
+        const uniqueOffices = countUniqueValues(appState.filteredSubmissions, r => getVal(r, 'mukhya_karyalay') || getVal(r, 'office'));
 
         addKpiCard(pptx, summarySlide, {
             x: 0.68, y: 1.72, w: 3.4, h: 1.56,
@@ -1091,8 +1251,8 @@ async function generateAndDownloadPptx() {
 
         const records = appState.filteredMonitorings;
         const totalMon = records.length;
-        const uniqueDistricts = countUniqueValues(records, r => r.district || r.District);
-        const uniqueOffices = countUniqueValues(records, r => r.office || r.Office || r.office_name);
+        const uniqueDistricts = countUniqueValues(records, r => resolveDistrictName(getVal(r, 'm_jilla') || getVal(r, 'district')));
+        const uniqueOffices = countUniqueValues(records, r => getVal(r, 'm_office') || getVal(r, 'office') || getVal(r, 'office_name'));
 
         let facilityPositives = 0;
         let facilityChecks = 0;
@@ -1121,7 +1281,7 @@ async function generateAndDownloadPptx() {
         });
         addKpiCard(pptx, summarySlide, {
             x: 6.8, y: 1.72, w: 2.82, h: 1.68,
-            label: 'अनुगमनित कार्यालय',
+            label: 'अनुगमन गरिएका कार्यालय',
             value: toNepaliDigits(uniqueOffices),
             sub: 'विभिन्न सेवा निकाय',
             accentColor: COLORS.navy
@@ -1173,6 +1333,9 @@ async function generateAndDownloadPptx() {
         }
 
         addFacilitySummarySlides(pptx, records);
+        addMonitoringTextSlides(pptx, records, 'm_problems', '१५. मूलभूत समस्या/अनियमितता', 'मूलभूत समस्या / अनियमितता');
+        addMonitoringTextSlides(pptx, records, 'm_measures', '१६. अपनाएका सुधारका उपायहरू', 'अपनाएका सुधारका उपायहरू');
+        addStaffingSlides(pptx, records);
     } else if (view === 'attendance') {
         fileName = 'Time_Dress_Monitoring';
         addExecutiveCoverSlide(pptx, reportTitle, 'समय तथा पोशाक अनुगमन: कर्मचारी अनुशासन प्रतिवेदन', geography, reportPeriod, context);

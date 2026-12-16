@@ -228,20 +228,6 @@ function initMonitoringFormLogic() {
     totalEl?.addEventListener('input', autoCalc);
     workEl?.addEventListener('input', autoCalc);
 
-    // Sync top & bottom monitor name/rank
-    const topName = document.getElementById('m_monitor_name');
-    const botName = form.querySelector('input[name="monitor_name"]');
-    const topRank = document.getElementById('m_monitor_designation');
-    const botRank = form.querySelector('input[name="monitor_rank"]');
-    if (topName && botName) {
-        topName.addEventListener('input', () => { botName.value = topName.value; });
-        botName.addEventListener('input', () => { topName.value = botName.value; });
-    }
-    if (topRank && botRank) {
-        topRank.addEventListener('input', () => { botRank.value = topRank.value; });
-        botRank.addEventListener('input', () => { topRank.value = botRank.value; });
-    }
-
     const submitBtn = document.getElementById('submitMonitoring');
     if (submitBtn) {
         submitBtn.addEventListener('click', () => handleMonitoringSubmit(form));
@@ -272,8 +258,8 @@ async function handleMonitoringSubmit(form) {
         d_pending: fd.get('d_pending') || '0',
         d_excess: fd.get('d_excess') || '0',
         m_comment: fd.get('m_comment') || '',
-        monitor_name: fd.get('monitor_name') || fd.get('m_monitor_name') || '',
-        monitor_rank: fd.get('monitor_rank') || fd.get('m_monitor_designation') || ''
+        monitor_name: fd.get('m_monitor_name') || '',
+        monitor_rank: fd.get('m_monitor_designation') || ''
     };
     for (let i = 1; i <= 12; i++) payload[`m_q${i}`] = fd.get(`m_q${i}`) || '';
     for (let i = 1; i <= 10; i++) payload[`f_${i}`] = fd.get(`f_${i}`) || '';
@@ -647,8 +633,8 @@ export function editRecord(timestamp, type) {
         });
         const topName = document.getElementById('m_monitor_name');
         const topRank = document.getElementById('m_monitor_designation');
-        if (topName) topName.value = record.monitor_name || '';
-        if (topRank) topRank.value = record.monitor_rank || '';
+        if (topName) topName.value = record.monitor_name || record.m_monitor_name || '';
+        if (topRank) topRank.value = record.monitor_rank || record.m_monitor_designation || '';
     } else if (type === 'attendance') {
         const form = document.getElementById('attendanceForm');
         if (!form) return;

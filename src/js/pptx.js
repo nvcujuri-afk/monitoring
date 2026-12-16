@@ -1,6 +1,6 @@
 import PptxGenJS from 'pptxgenjs';
-import { appState, isCountableAttendanceEntry, normalizeAttendanceCategory, normalizeProvinceValue } from './api.js';
-import { getVal, PROVINCE, resolveDistrictName } from './metadata.js';
+import { appState } from './api.js';
+import { getVal } from './metadata.js';
 import { toNepaliDigits } from './nepali-calendar.js';
 import { MONITORING_FACILITIES, MONITORING_QUESTIONS, SURVEY_QUESTIONS } from './dashboard.js';
 import { showToast } from './ui.js';
@@ -10,6 +10,7 @@ const H = 7.5;
 const FONT_FACE = 'Nirmala UI';
 const COLORS = {
     navy: '12304A',
+    navyDark: '0B1F33',
     blue: '176B87',
     red: '991B1B',
     green: '15803D',
@@ -20,7 +21,103 @@ const COLORS = {
     pale: 'F2F6F9',
     canvas: 'F4F7FA',
     border: 'DCE5EC',
-    accent: '0F766E'
+    accent: '0F766E',
+    accentLight: 'CCFBF1'
+};
+
+const CHART_PALETTE = ['1D4ED8', '0F766E', 'D97706', '16A34A', '7C3AED', 'DC2626', '0891B2', '64748B'];
+
+const CONDITIONAL_SURVEY_SUBQUESTIONS = {
+    kaam_bhayeko: [
+        {
+            type: 'multi_fields',
+            triggerValue: 'भएन',
+            title: '४.४ भएन भने कारण:',
+            fields: [
+                { field: 'karan_kagajat', label: 'तोकिएको कागजात पेश नगरेकोले' },
+                { field: 'karan_karmachari', label: 'सम्बन्धित कर्मचारी नभएकोले' },
+                { field: 'karan_na', label: 'कर्मचारी भएपनि काम नगरेकोले' },
+                { field: 'karan_ghus', label: 'अतिरिक्त रकम नदिएकोले' }
+            ]
+        }
+    ],
+    sahayog_parera: [
+        {
+            type: 'multi_select',
+            triggerValue: 'पर्‍यो',
+            subField: 'helper_type',
+            title: '५.१ लिनुपर्‍यो भने कसको सहयोग लिनुभयो ?',
+            options: [
+                'लेखापढी व्यवसायी',
+                'कानुन व्यवसायी',
+                'राजनीतिक दलका कार्यकर्ता',
+                'चिनजानका कर्मचारी',
+                'अन्य'
+            ]
+        }
+    ],
+    ghus_parera: [
+        {
+            type: 'multi_select',
+            triggerValue: 'पर्‍यो',
+            subField: 'ghus_diye_kaslai',
+            title: '६.१ कसलाई दिनुभयो ?',
+            options: [
+                'सम्बन्धित कर्मचारीलाई सोझै',
+                'लेखापढी व्यवसायीमार्फत',
+                'अन्य मध्यस्थकर्तामार्फत'
+            ]
+        }
+    ],
+    main_satisfaction: [
+        {
+            type: 'multi_select',
+            triggerValue: 'सन्तुष्ट',
+            subField: 'santushti_positive',
+            title: 'सन्तुष्ट भए कारण:',
+            options: [
+                'समयमै काम भएको',
+                'सेवा शुल्क उचित भएको',
+                'सेवा गुणस्तरीय भएको',
+                'प्रक्रिया सहज भएको',
+                'कर्मचारीको व्यवहार राम्रो रहेको',
+                'अन्य'
+            ]
+        },
+        {
+            type: 'multi_select',
+            triggerValue: 'असन्तुष्ट',
+            subField: 'santushti_negative',
+            title: 'असन्तुष्ट भए कारण:',
+            options: [
+                'समयमा काम नभएको',
+                'सेवा शुल्क बढी भएको',
+                'सेवा गुणस्तरीय नभएको',
+                'प्रक्रिया झन्झटिलो भएको',
+                'कर्मचारीको व्यवहार राम्रो नरहेको',
+                'अतिरिक्त रकम दिनुपरेकोले',
+                'अन्य'
+            ]
+        }
+    ],
+    yojana_santushti: [
+        {
+            type: 'multi_select',
+            triggerValue: 'असन्तुष्ट',
+            subField: 'asantushti_karan_yojana',
+            otherField: 'asantushti_karan_other',
+            title: '१९. योजना असन्तुष्टिको कारण:',
+            options: [
+                'तोकिएको समयमा सम्पन्न नभएकोले',
+                'गुणस्तर कमजोर भएकोले',
+                'मापदण्ड विपरीत भएकोले',
+                'अन्य'
+            ],
+            aliases: {
+                'तोकिएको समयमा योजना सम्पन्न नभएकोले': 'तोकिएको समयमा सम्पन्न नभएकोले'
+            }
+        }
+    ]
 };
 
 async function fetchAsDataUrl(url) {
@@ -56,7 +153,7 @@ async function fetchOptimizedPng(url, maxDimension) {
     };
 }
 
-async function fetchLightenedBackground(url, maxDimension = 1920) {
+async function fetchTintedBackground(url, overlayColor, maxDimension = 1920) {
     const image = new Image();
     image.src = await fetchAsDataUrl(url);
     await image.decode();
@@ -69,9 +166,9 @@ async function fetchLightenedBackground(url, maxDimension = 1920) {
     if (!context) throw new Error('Presentation background could not be prepared.');
     context.imageSmoothingQuality = 'high';
     context.drawImage(image, 0, 0, canvas.width, canvas.height);
-    context.fillStyle = 'rgba(255, 255, 255, 0.4)';
+    context.fillStyle = overlayColor;
     context.fillRect(0, 0, canvas.width, canvas.height);
-    return canvas.toDataURL('image/jpeg', 0.84);
+    return canvas.toDataURL('image/jpeg', 0.86);
 }
 
 function getContainedImageBox(image, x, y, w, h) {
@@ -84,11 +181,6 @@ function getContainedImageBox(image, x, y, w, h) {
         w: imageWidth,
         h: imageHeight
     };
-}
-
-function addContainedImage(slide, image, x, y, w, h) {
-    if (!image) return;
-    slide.addImage({ data: image.data, ...getContainedImageBox(image, x, y, w, h) });
 }
 
 function selectedText(id) {
@@ -112,7 +204,7 @@ function getFilterContext() {
 }
 
 function getGeographyText(context) {
-    const province = context.province && !/^सबै/.test(context.province) ? context.province : 'नेपाल';
+    const province = context.province && !/^सबै/.test(context.province) ? context.province : 'नेपाल (सबै प्रदेश)';
     const district = context.district && !/^सबै/.test(context.district) ? context.district : 'सबै जिल्ला';
     const local = context.local && !/^सबै/.test(context.local) ? context.local : 'सबै स्थानीय तह';
     return { province, district, local };
@@ -139,65 +231,225 @@ function getMapSvgDataUrl() {
     return `data:image/svg+xml;base64,${btoa(unescape(encodeURIComponent(text)))}`;
 }
 
-function addThemeBackground(pptx, slide, backgroundDataUrl, crestImage, flagImage) {
-    slide.background = { color: COLORS.canvas };
-    slide.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: W, h: H, fill: { color: COLORS.canvas }, line: { color: COLORS.canvas, transparency: 100 } });
-    if (backgroundDataUrl) {
-        slide.addImage({ data: backgroundDataUrl, x: 0, y: 0, w: W, h: H, sizing: { type: 'cover', w: W, h: H } });
-    }
-    slide.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: W, h: 0.72, fill: { color: COLORS.white }, line: { color: COLORS.white, transparency: 100 } });
-    slide.addShape(pptx.ShapeType.line, { x: 0, y: 0.72, w: W, h: 0, line: { color: COLORS.border, width: 0.8 } });
-    addContainedImage(slide, crestImage, 0.28, 0.1, 0.48, 0.5);
-    slide.addText('नेपाल सरकार', { x: 0.84, y: 0.1, w: 2.2, h: 0.22, fontFace: FONT_FACE, fontSize: 10, color: COLORS.navy, bold: true, margin: 0 });
-    slide.addText('राष्ट्रिय सतर्कता केन्द्र', { x: 0.84, y: 0.31, w: 2.8, h: 0.25, fontFace: FONT_FACE, fontSize: 13, color: COLORS.navy, bold: true, margin: 0 });
-    addContainedImage(slide, flagImage, 12.45, 0.1, 0.48, 0.5);
-}
+function registerSlideMasters(pptx, coverBgDataUrl, contentBgDataUrl, crestImage, flagImage, reportTitle, reportPeriod) {
+    const crestBox = crestImage ? getContainedImageBox(crestImage, 0.3, 0.1, 0.46, 0.48) : null;
+    const flagBox = flagImage ? getContainedImageBox(flagImage, 12.52, 0.1, 0.46, 0.48) : null;
 
-function addReadableTextPanel(pptx, slide, x, y, w, h) {
-    slide.addShape(pptx.ShapeType.roundRect, {
-        x, y, w, h,
-        rectRadius: 0.06,
-        fill: { color: COLORS.white },
-        line: { color: COLORS.border, width: 0.7 }
+    const coverObjects = [];
+    if (coverBgDataUrl) {
+        coverObjects.push({ image: { data: coverBgDataUrl, x: 0, y: 0, w: W, h: H, sizing: { type: 'cover', w: W, h: H } } });
+    }
+    coverObjects.push(
+        { rect: { x: 0, y: 0, w: 0.16, h: H, fill: { color: COLORS.accent }, line: { color: COLORS.accent, transparency: 100 } } },
+        { rect: { x: 0, y: 7.22, w: W, h: 0.28, fill: { color: COLORS.navy }, line: { color: COLORS.navy, transparency: 100 } } }
+    );
+    if (crestImage && crestBox) {
+        coverObjects.push({ image: { data: crestImage.data, ...crestBox } });
+    }
+    if (flagImage && flagBox) {
+        coverObjects.push({ image: { data: flagImage.data, ...flagBox } });
+    }
+
+    pptx.defineSlideMaster({
+        title: 'MASTER_COVER',
+        background: { color: COLORS.navyDark },
+        objects: coverObjects
+    });
+
+    const contentObjects = [];
+    if (contentBgDataUrl) {
+        contentObjects.push({ image: { data: contentBgDataUrl, x: 0, y: 0, w: W, h: H, sizing: { type: 'cover', w: W, h: H } } });
+    }
+    contentObjects.push(
+        { rect: { x: 0, y: 0, w: W, h: 0.68, fill: { color: COLORS.white }, line: { color: COLORS.white, transparency: 100 } } },
+        { line: { x: 0, y: 0.68, w: W, h: 0, line: { color: COLORS.border, width: 0.8 } } },
+        { text: { text: 'नेपाल सरकार', options: { x: 0.86, y: 0.09, w: 2.5, h: 0.22, fontFace: FONT_FACE, fontSize: 9.5, color: COLORS.muted, bold: true, margin: 0 } } },
+        { text: { text: 'राष्ट्रिय सतर्कता केन्द्र', options: { x: 0.86, y: 0.29, w: 3.2, h: 0.28, fontFace: FONT_FACE, fontSize: 12.5, color: COLORS.navy, bold: true, margin: 0 } } },
+        { line: { x: 0.32, y: 7.0, w: 12.69, h: 0, line: { color: COLORS.border, width: 0.7 } } },
+        { text: { text: reportTitle, options: { x: 0.34, y: 7.08, w: 4.5, h: 0.22, fontFace: FONT_FACE, fontSize: 9, bold: true, color: COLORS.navy, fit: 'shrink', margin: 0 } } },
+        { text: { text: reportPeriod, options: { x: 7.4, y: 7.08, w: 4.85, h: 0.22, fontFace: FONT_FACE, fontSize: 8.5, color: COLORS.muted, align: 'right', fit: 'shrink', margin: 0 } } }
+    );
+
+    if (crestImage && crestBox) {
+        contentObjects.push({ image: { data: crestImage.data, ...crestBox } });
+    }
+    if (flagImage && flagBox) {
+        contentObjects.push({ image: { data: flagImage.data, ...flagBox } });
+    }
+
+    pptx.defineSlideMaster({
+        title: 'MASTER_CONTENT',
+        background: { color: COLORS.canvas },
+        objects: contentObjects,
+        slideNumber: {
+            x: 12.48,
+            y: 7.07,
+            w: 0.5,
+            h: 0.22,
+            fontFace: FONT_FACE,
+            fontSize: 9,
+            bold: true,
+            color: COLORS.accent,
+            align: 'right'
+        }
     });
 }
 
-function addSlideTitle(pptx, slide, title, x = 0.68, y = 0.88, w = 12.0, h = 0.72, fontSize = 22) {
+function addReadableTextPanel(pptx, slide, x, y, w, h, fillColor = COLORS.white) {
+    slide.addShape(pptx.ShapeType.roundRect, {
+        x, y, w, h,
+        rectRadius: 0.08,
+        fill: { color: fillColor },
+        line: { color: COLORS.border, width: 0.75 }
+    });
+}
+
+function addSlideTitle(pptx, slide, title, x = 0.68, y = 0.84, w = 12.0, h = 0.66, fontSize = 20) {
     addReadableTextPanel(pptx, slide, x, y, w, h);
-    slide.addShape(pptx.ShapeType.rect, { x: x + 0.02, y: y + 0.13, w: 0.06, h: h - 0.26, fill: { color: COLORS.accent }, line: { color: COLORS.accent, transparency: 100 } });
+    slide.addShape(pptx.ShapeType.rect, {
+        x: x + 0.02, y: y + 0.12, w: 0.07, h: h - 0.24,
+        fill: { color: COLORS.accent },
+        line: { color: COLORS.accent, transparency: 100 }
+    });
     slide.addText(title, {
-        x: x + 0.2, y: y + 0.04, w: w - 0.4, h: h - 0.08,
+        x: x + 0.22, y: y + 0.04, w: w - 0.42, h: h - 0.08,
         fontFace: FONT_FACE, fontSize, bold: true, color: COLORS.navy,
         breakLine: false, valign: 'mid', fit: 'shrink', margin: 0
     });
 }
 
-function addFooter(pptx, slide, slideNumber, reportTitle, reportPeriod) {
-    slide.addShape(pptx.ShapeType.line, { x: 0.3, y: 6.98, w: 12.73, h: 0, line: { color: COLORS.border, width: 0.7 } });
-    slide.addText(reportTitle, { x: 0.34, y: 7.08, w: 4.4, h: 0.2, fontFace: FONT_FACE, fontSize: 9, bold: true, color: COLORS.navy, fit: 'shrink', margin: 0 });
-    slide.addText(reportPeriod, { x: 7.5, y: 7.08, w: 4.4, h: 0.2, fontFace: FONT_FACE, fontSize: 8.5, color: COLORS.muted, align: 'right', fit: 'shrink', margin: 0 });
-    slide.addText(String(slideNumber).padStart(2, '0'), { x: 12.48, y: 7.08, w: 0.48, h: 0.22, fontFace: FONT_FACE, fontSize: 9, bold: true, color: COLORS.accent, align: 'right', margin: 0 });
+function addKpiCard(pptx, slide, { x, y, w, h, label, value, sub = '', accentColor = COLORS.blue }) {
+    addReadableTextPanel(pptx, slide, x, y, w, h);
+    slide.addShape(pptx.ShapeType.rect, {
+        x, y: y + 0.14, w: 0.07, h: h - 0.28,
+        fill: { color: accentColor },
+        line: { color: accentColor, transparency: 100 }
+    });
+    slide.addText(label, {
+        x: x + 0.24, y: y + 0.18, w: w - 0.4, h: 0.38,
+        fontFace: FONT_FACE, fontSize: 12, bold: true, color: COLORS.muted,
+        fit: 'shrink', valign: 'mid', margin: 0
+    });
+    slide.addText(String(value), {
+        x: x + 0.24, y: y + 0.62, w: w - 0.4, h: 0.54,
+        fontFace: FONT_FACE, fontSize: 28, bold: true, color: COLORS.navy,
+        fit: 'shrink', valign: 'mid', margin: 0
+    });
+    if (sub) {
+        slide.addText(sub, {
+            x: x + 0.24, y: y + 1.22, w: w - 0.4, h: 0.3,
+            fontFace: FONT_FACE, fontSize: 10, color: COLORS.muted,
+            fit: 'shrink', valign: 'mid', margin: 0
+        });
+    }
 }
 
-function addCoverSlide(pptx, slide, title, geography, backgroundDataUrl, crestImage, flagImage) {
-    addThemeBackground(pptx, slide, backgroundDataUrl, crestImage, flagImage);
-    addSlideTitle(pptx, slide, title, 0.62, 0.94, 12.08, 0.72, 24);
-    slide.addShape(pptx.ShapeType.rect, { x: 0.72, y: 1.82, w: 11.9, h: 0.04, fill: { color: '93C5FD' }, line: { color: '93C5FD' } });
+function addExecutiveCoverSlide(pptx, reportTitle, subtitle, geography, reportPeriod, context) {
+    const slide = pptx.addSlide({ masterName: 'MASTER_COVER' });
 
-    addReadableTextPanel(pptx, slide, 0.65, 2.05, 3.45, 3.0);
-    slide.addText('प्रदेश', { x: 0.78, y: 2.12, w: 1.4, h: 0.28, fontFace: FONT_FACE, fontSize: 12, bold: true, color: COLORS.muted, margin: 0 });
-    slide.addText(geography.province, { x: 0.78, y: 2.42, w: 3.2, h: 0.46, fontFace: FONT_FACE, fontSize: 18, bold: true, color: COLORS.navy, fit: 'shrink', margin: 0 });
-    slide.addText('जिल्ला', { x: 0.78, y: 3.05, w: 1.4, h: 0.28, fontFace: FONT_FACE, fontSize: 12, bold: true, color: COLORS.muted, margin: 0 });
-    slide.addText(geography.district, { x: 0.78, y: 3.35, w: 3.2, h: 0.46, fontFace: FONT_FACE, fontSize: 18, bold: true, color: COLORS.navy, fit: 'shrink', margin: 0 });
-    slide.addText('स्थानीय तह', { x: 0.78, y: 3.98, w: 1.6, h: 0.28, fontFace: FONT_FACE, fontSize: 12, bold: true, color: COLORS.muted, margin: 0 });
-    slide.addText(geography.local, { x: 0.78, y: 4.28, w: 3.2, h: 0.52, fontFace: FONT_FACE, fontSize: 18, bold: true, color: COLORS.navy, fit: 'shrink', margin: 0 });
+    slide.addText('नेपाल सरकार  •  राष्ट्रिय सतर्कता केन्द्र', {
+        x: 0.86, y: 0.22, w: 7.5, h: 0.34,
+        fontFace: FONT_FACE, fontSize: 13, bold: true, color: COLORS.white, margin: 0
+    });
+
+    slide.addShape(pptx.ShapeType.roundRect, {
+        x: 0.86, y: 1.35, w: 3.1, h: 0.42,
+        rectRadius: 0.2,
+        fill: { color: COLORS.accent },
+        line: { color: COLORS.accent, transparency: 100 }
+    });
+    slide.addText(reportTitle, {
+        x: 0.96, y: 1.37, w: 2.9, h: 0.38,
+        fontFace: FONT_FACE, fontSize: 12.5, bold: true, color: COLORS.white,
+        align: 'center', valign: 'mid', fit: 'shrink', margin: 0
+    });
+
+    slide.addText(subtitle, {
+        x: 0.86, y: 2.0, w: 11.4, h: 1.35,
+        fontFace: FONT_FACE, fontSize: 32, bold: true, color: COLORS.white,
+        valign: 'top', fit: 'shrink', margin: 0
+    });
+
+    slide.addShape(pptx.ShapeType.rect, {
+        x: 0.86, y: 3.55, w: 2.4, h: 0.06,
+        fill: { color: '38BDF8' },
+        line: { color: '38BDF8', transparency: 100 }
+    });
+
+    const metaCards = [
+        { label: 'प्रदेश / क्षेत्र', value: geography.province },
+        { label: 'जिल्ला / स्थानीय तह', value: `${geography.district} • ${geography.local}` },
+        { label: 'प्रतिवेदन अवधि', value: reportPeriod },
+        { label: 'कार्यालय फिल्टर', value: context.office || 'सबै कार्यालय' }
+    ];
+
+    metaCards.forEach((item, index) => {
+        const col = index % 2;
+        const row = Math.floor(index / 2);
+        const x = 0.86 + col * 5.85;
+        const y = 4.05 + row * 1.25;
+        slide.addShape(pptx.ShapeType.roundRect, {
+            x, y, w: 5.55, h: 1.02,
+            rectRadius: 0.08,
+            fill: { color: COLORS.navy, transparency: 22 },
+            line: { color: '334155', width: 0.75 }
+        });
+        slide.addText(item.label, {
+            x: x + 0.22, y: y + 0.14, w: 5.1, h: 0.26,
+            fontFace: FONT_FACE, fontSize: 10.5, bold: true, color: '94A3B8', margin: 0
+        });
+        slide.addText(item.value, {
+            x: x + 0.22, y: y + 0.44, w: 5.1, h: 0.42,
+            fontFace: FONT_FACE, fontSize: 15, bold: true, color: COLORS.white,
+            fit: 'shrink', valign: 'mid', margin: 0
+        });
+    });
+
+    const generatedDate = new Date().toLocaleDateString('ne-NP', { year: 'numeric', month: 'long', day: 'numeric' });
+    slide.addText(`प्रस्तुति तयार मिति: ${generatedDate}`, {
+        x: 0.86, y: 6.72, w: 6.0, h: 0.3,
+        fontFace: FONT_FACE, fontSize: 10.5, color: 'CBD5E1', margin: 0
+    });
+}
+
+function addGeographyMapSlide(pptx, title, geography) {
+    const slide = pptx.addSlide({ masterName: 'MASTER_CONTENT' });
+    addSlideTitle(pptx, slide, title);
+
+    const geoRows = [
+        { label: 'प्रदेश', value: geography.province, accent: COLORS.accent },
+        { label: 'जिल्ला', value: geography.district, accent: COLORS.blue },
+        { label: 'स्थानीय तह', value: geography.local, accent: COLORS.navy }
+    ];
+
+    geoRows.forEach((row, idx) => {
+        const y = 1.78 + idx * 1.62;
+        addReadableTextPanel(pptx, slide, 0.68, y, 3.5, 1.4);
+        slide.addShape(pptx.ShapeType.rect, {
+            x: 0.68, y: y + 0.18, w: 0.07, h: 1.04,
+            fill: { color: row.accent },
+            line: { color: row.accent, transparency: 100 }
+        });
+        slide.addText(row.label, {
+            x: 0.92, y: y + 0.22, w: 3.05, h: 0.3,
+            fontFace: FONT_FACE, fontSize: 11.5, bold: true, color: COLORS.muted, margin: 0
+        });
+        slide.addText(row.value, {
+            x: 0.92, y: y + 0.58, w: 3.05, h: 0.55,
+            fontFace: FONT_FACE, fontSize: 17, bold: true, color: COLORS.navy,
+            fit: 'shrink', valign: 'mid', margin: 0
+        });
+    });
 
     const mapDataUrl = getMapSvgDataUrl();
+    addReadableTextPanel(pptx, slide, 4.42, 1.78, 8.26, 4.92);
     if (mapDataUrl) {
-        slide.addShape(pptx.ShapeType.roundRect, { x: 4.3, y: 2.05, w: 8.25, h: 4.55, rectRadius: 0.12, fill: { color: 'FFFFFF', transparency: 4 }, line: { color: 'FFFFFF', transparency: 65 } });
-        slide.addImage({ data: mapDataUrl, x: 4.55, y: 2.3, w: 7.75, h: 4.05, sizing: { type: 'contain', w: 7.75, h: 4.05 } });
+        slide.addImage({ data: mapDataUrl, x: 4.65, y: 2.02, w: 7.8, h: 4.44, sizing: { type: 'contain', w: 7.8, h: 4.44 } });
     } else {
-        slide.addText('नक्सा डाटा उपलब्ध छैन', { x: 5.1, y: 3.7, w: 6.6, h: 0.5, fontFace: FONT_FACE, fontSize: 18, color: COLORS.muted, align: 'center' });
+        slide.addText('नक्सा डाटा उपलब्ध छैन', {
+            x: 4.8, y: 3.9, w: 7.5, h: 0.5,
+            fontFace: FONT_FACE, fontSize: 18, color: COLORS.muted, align: 'center'
+        });
     }
 }
 
@@ -210,122 +462,398 @@ function makeChartItems(labels, values) {
     }));
 }
 
+function buildBreakdownTableRows(items, headerLabel = 'विवरण') {
+    const rows = [
+        [
+            { text: headerLabel, options: { fill: { color: COLORS.navy }, color: COLORS.white, bold: true, fontFace: FONT_FACE, fontSize: 10, align: 'left', valign: 'middle' } },
+            { text: 'संख्या', options: { fill: { color: COLORS.navy }, color: COLORS.white, bold: true, fontFace: FONT_FACE, fontSize: 10, align: 'right', valign: 'middle' } },
+            { text: 'प्रतिशत', options: { fill: { color: COLORS.navy }, color: COLORS.white, bold: true, fontFace: FONT_FACE, fontSize: 10, align: 'right', valign: 'middle' } }
+        ]
+    ];
+
+    items.forEach((item, index) => {
+        const rowFill = index % 2 === 0 ? COLORS.white : COLORS.pale;
+        rows.push([
+            { text: item.label, options: { fill: { color: rowFill }, color: COLORS.ink, fontFace: FONT_FACE, fontSize: 9.5, align: 'left', valign: 'middle' } },
+            { text: toNepaliDigits(item.value), options: { fill: { color: rowFill }, color: COLORS.navy, bold: true, fontFace: FONT_FACE, fontSize: 9.5, align: 'right', valign: 'middle' } },
+            { text: `${item.percent.toFixed(1)}%`, options: { fill: { color: rowFill }, color: COLORS.blue, bold: true, fontFace: FONT_FACE, fontSize: 9.5, align: 'right', valign: 'middle' } }
+        ]);
+    });
+    return rows;
+}
+
 function addNativeChart(pptx, slide, title, labels, values, chartType = 'doughnut') {
     const items = makeChartItems(labels, values);
     const total = items.reduce((sum, item) => sum + item.value, 0);
     addSlideTitle(pptx, slide, title);
 
     if (!items.length || total === 0) {
-        slide.addShape(pptx.ShapeType.roundRect, { x: 1.2, y: 2.15, w: 10.9, h: 2.1, rectRadius: 0.08, fill: { color: COLORS.white, transparency: 3 }, line: { color: 'CBD5E1' } });
-        slide.addText('डाटा उपलब्ध छैन', { x: 2.0, y: 2.85, w: 9.3, h: 0.55, fontFace: FONT_FACE, fontSize: 24, bold: true, color: COLORS.muted, align: 'center', margin: 0 });
+        addReadableTextPanel(pptx, slide, 1.2, 2.2, 10.9, 2.2);
+        slide.addText('डाटा उपलब्ध छैन', {
+            x: 2.0, y: 2.95, w: 9.3, h: 0.55,
+            fontFace: FONT_FACE, fontSize: 22, bold: true, color: COLORS.muted, align: 'center', margin: 0
+        });
         return [];
     }
 
-    slide.addShape(pptx.ShapeType.roundRect, { x: 0.68, y: 1.82, w: 12.0, h: 5.02, rectRadius: 0.08, fill: { color: COLORS.white, transparency: 2 }, line: { color: 'FFFFFF', transparency: 70 } });
+    addReadableTextPanel(pptx, slide, 0.68, 1.72, 12.0, 5.1);
 
-    const chartLabels = items.map(item => item.label);
-    const chartValues = items.map(item => item.value);
+    // Group tiny tail categories into 'अन्य' for chart clarity if > 8 categories
+    let chartItems = items;
+    if (items.length > 8) {
+        const topItems = items.slice(0, 7);
+        const rest = items.slice(7);
+        const otherValue = rest.reduce((sum, item) => sum + item.value, 0);
+        const otherPercent = rest.reduce((sum, item) => sum + item.percent, 0);
+        chartItems = [...topItems, { label: 'अन्य (बाँकी वर्ग)', value: otherValue, percent: otherPercent }];
+    }
+
+    const chartLabels = chartItems.map(item => item.label);
+    const chartValues = chartItems.map(item => item.value);
     const data = [{ name: title, labels: chartLabels, values: chartValues }];
-    const chartOptions = {
-        x: 0.95,
-        y: 2.17,
-        w: 7.2,
-        h: 4.16,
+
+    const baseChartOptions = {
+        x: 0.9,
+        y: 1.95,
+        w: 6.75,
+        h: 4.6,
         showTitle: false,
-        showLegend: true,
-        legendPos: 'b',
-        showValue: true,
-        showPercent: true,
-        showCategoryName: true,
-        dataLabelPosition: 'bestFit',
         fontFace: FONT_FACE,
-        fontSize: 11,
+        fontSize: 10.5,
         dataLabelColor: COLORS.ink,
         dataLabelFontFace: FONT_FACE,
         dataLabelFontSize: 10,
         catAxisLabelColor: COLORS.ink,
-        valAxisLabelColor: COLORS.ink,
+        valAxisLabelColor: COLORS.muted,
         legendColor: COLORS.ink,
         legendFontFace: FONT_FACE,
-        legendFontSize: 10,
-        chartArea: { fill: { color: COLORS.white }, roundedCorners: true },
+        legendFontSize: 9.5,
+        chartArea: { fill: { color: COLORS.white } },
         plotArea: { fill: { color: COLORS.white } },
-        chartColors: ['1D4ED8', '16A34A', 'DC2626', 'D97706', '0891B2', '7C3AED', 'DB2777', '64748B']
+        chartColors: CHART_PALETTE
     };
 
     if (chartType === 'doughnut') {
-        slide.addChart(pptx.ChartType.doughnut, data, chartOptions);
+        slide.addChart(pptx.ChartType.doughnut, data, {
+            ...baseChartOptions,
+            holeSize: 55,
+            showLegend: true,
+            legendPos: 'b',
+            showValue: false,
+            showPercent: true,
+            showCategoryName: false,
+            dataLabelPosition: 'bestFit'
+        });
     } else if (chartType === 'bar') {
-        slide.addChart(pptx.ChartType.bar, data, { ...chartOptions, barDir: 'bar', showLegend: true, legendPos: 'r', catAxisLabelRotate: 0 });
+        // Horizontal bar charts plot index 0 at the bottom; reverse so top-to-bottom matches the table
+        const barData = [{
+            name: title,
+            labels: [...chartLabels].reverse(),
+            values: [...chartValues].reverse()
+        }];
+        slide.addChart(pptx.ChartType.bar, barData, {
+            ...baseChartOptions,
+            barDir: 'bar',
+            showLegend: false,
+            showValue: true,
+            showPercent: false,
+            showCategoryName: false,
+            dataLabelPosition: 'outEnd',
+            catAxisLabelRotate: 0,
+            valGridLine: { color: 'E2E8F0', size: 0.5 },
+            catGridLine: { style: 'none' }
+        });
     } else {
-        slide.addChart(pptx.ChartType.pie, data, chartOptions);
+        slide.addChart(pptx.ChartType.pie, data, {
+            ...baseChartOptions,
+            showLegend: true,
+            legendPos: 'b',
+            showValue: false,
+            showPercent: true,
+            showCategoryName: false
+        });
     }
 
-    let y = 2.17;
-    slide.addText('विवरण', { x: 8.45, y, w: 3.7, h: 0.32, fontFace: FONT_FACE, fontSize: 14, bold: true, color: COLORS.ink, margin: 0 });
-    y += 0.46;
-    for (const item of items.slice(0, 10)) {
-        slide.addText(item.label, {
-            x: 8.45, y, w: 2.4, h: 0.35,
-            fontFace: FONT_FACE, fontSize: 10, color: COLORS.ink,
-            fit: 'shrink', valign: 'mid', margin: 0
-        });
-        slide.addText(`${toNepaliDigits(item.value)} (${item.percent.toFixed(1)}%)`, {
-            x: 10.85, y, w: 1.32, h: 0.35,
-            fontFace: FONT_FACE, fontSize: 10, bold: true, color: COLORS.ink,
-            align: 'right', fit: 'shrink', valign: 'mid', margin: 0
-        });
-        y += 0.39;
-    }
-    return items.slice(10);
+    // Native PowerPoint Table on the right
+    const tableItems = items.slice(0, 9);
+    slide.addTable(buildBreakdownTableRows(tableItems, 'वर्ग / उत्तर'), {
+        x: 7.85,
+        y: 1.98,
+        w: 4.55,
+        colW: [2.55, 0.95, 1.05],
+        rowH: tableItems.length <= 6 ? 0.48 : 0.39,
+        border: { type: 'solid', color: COLORS.border, pt: 0.6 },
+        margin: [0.04, 0.08, 0.04, 0.08]
+    });
+
+    return items.slice(9);
 }
 
-function addCategoryDetailSlides(pptx, items, title, backgroundDataUrl, crestImage, flagImage, reportTitle, reportPeriod, slideNumber) {
-    const itemsPerSlide = 12;
+function addCategoryDetailSlides(pptx, items, title) {
+    const itemsPerSlide = 16;
     for (let start = 0; start < items.length; start += itemsPerSlide) {
-        const slide = pptx.addSlide();
-        addThemeBackground(pptx, slide, backgroundDataUrl, crestImage, flagImage);
+        const slide = pptx.addSlide({ masterName: 'MASTER_CONTENT' });
         addSlideTitle(pptx, slide, `${title} — थप वर्गहरू`);
-        slide.addShape(pptx.ShapeType.roundRect, {
-            x: 0.68, y: 1.82, w: 12.0, h: 5.02,
-            rectRadius: 0.08, fill: { color: COLORS.white, transparency: 2 },
-            line: { color: 'FFFFFF', transparency: 70 }
+        addReadableTextPanel(pptx, slide, 0.68, 1.72, 12.0, 5.1);
+
+        const chunk = items.slice(start, start + itemsPerSlide);
+        const leftItems = chunk.slice(0, 8);
+        const rightItems = chunk.slice(8, 16);
+
+        slide.addTable(buildBreakdownTableRows(leftItems, 'वर्ग / उत्तर'), {
+            x: 0.92,
+            y: 1.94,
+            w: 5.55,
+            colW: [3.35, 1.05, 1.15],
+            rowH: 0.44,
+            border: { type: 'solid', color: COLORS.border, pt: 0.6 },
+            margin: [0.04, 0.08, 0.04, 0.08]
         });
 
-        items.slice(start, start + itemsPerSlide).forEach((item, index) => {
-            const column = Math.floor(index / 6);
-            const row = index % 6;
-            const x = 0.96 + column * 5.72;
-            const y = 1.98 + row * 0.76;
-            slide.addText(item.label, {
-                x, y, w: 3.95, h: 0.56,
-                fontFace: FONT_FACE, fontSize: 11, color: COLORS.ink,
-                fit: 'shrink', valign: 'mid', margin: 0
+        if (rightItems.length) {
+            slide.addTable(buildBreakdownTableRows(rightItems, 'वर्ग / उत्तर'), {
+                x: 6.82,
+                y: 1.94,
+                w: 5.55,
+                colW: [3.35, 1.05, 1.15],
+                rowH: 0.44,
+                border: { type: 'solid', color: COLORS.border, pt: 0.6 },
+                margin: [0.04, 0.08, 0.04, 0.08]
             });
-            slide.addText(`${toNepaliDigits(item.value)} (${item.percent.toFixed(1)}%)`, {
-                x: x + 4.0, y, w: 1.38, h: 0.56,
-                fontFace: FONT_FACE, fontSize: 11, bold: true, color: COLORS.blue,
-                align: 'right', fit: 'shrink', valign: 'mid', margin: 0
-            });
-            if (row < 5) {
-                slide.addShape(pptx.ShapeType.line, {
-                    x, y: y + 0.64, w: 5.38, h: 0,
-                    line: { color: 'E2E8F0', width: 0.6 }
-                });
-            }
-        });
-        addFooter(pptx, slide, slideNumber++, reportTitle, reportPeriod);
+        }
     }
-    return slideNumber;
 }
 
-function countField(data, field) {
+function addFacilitySummarySlides(pptx, records) {
+    const entries = Object.entries(MONITORING_FACILITIES);
+    const totalRecords = records.length;
+    const chunkSize = 5;
+
+    for (let start = 0; start < entries.length; start += chunkSize) {
+        const chunk = entries.slice(start, start + chunkSize);
+        const slide = pptx.addSlide({ masterName: 'MASTER_CONTENT' });
+        const partLabel = entries.length > chunkSize ? ` (${Math.floor(start / chunkSize) + 1}/${Math.ceil(entries.length / chunkSize)})` : '';
+        addSlideTitle(pptx, slide, `कार्यालय सुविधाको अवस्था — तुलनात्मक विश्लेषण${partLabel}`);
+        addReadableTextPanel(pptx, slide, 0.68, 1.72, 12.0, 5.1);
+
+        const labels = [];
+        const availableCounts = [];
+        const normalCounts = [];
+        const missingCounts = [];
+        const tableRows = [
+            [
+                { text: 'सुविधा', options: { fill: { color: COLORS.navy }, color: COLORS.white, bold: true, fontFace: FONT_FACE, fontSize: 9.5, align: 'left', valign: 'middle' } },
+                { text: 'छ/अध्या.', options: { fill: { color: COLORS.navy }, color: COLORS.white, bold: true, fontFace: FONT_FACE, fontSize: 9, align: 'right', valign: 'middle' } },
+                { text: 'सामान्य', options: { fill: { color: COLORS.navy }, color: COLORS.white, bold: true, fontFace: FONT_FACE, fontSize: 9, align: 'right', valign: 'middle' } },
+                { text: 'छैन', options: { fill: { color: COLORS.navy }, color: COLORS.white, bold: true, fontFace: FONT_FACE, fontSize: 9, align: 'right', valign: 'middle' } },
+                { text: 'उपलब्ध %', options: { fill: { color: COLORS.navy }, color: COLORS.white, bold: true, fontFace: FONT_FACE, fontSize: 9, align: 'right', valign: 'middle' } }
+            ]
+        ];
+
+        chunk.forEach(([field, label], idx) => {
+            const positiveLabel = field === 'f_10' ? 'अध्यावधिक' : 'छ';
+            let pos = 0;
+            let norm = 0;
+            let neg = 0;
+            records.forEach(record => {
+                const val = String(record[field] || '').trim();
+                if (val === positiveLabel) pos++;
+                else if (val === 'सामान्य') norm++;
+                else if (val === 'छैन') neg++;
+            });
+            const pct = totalRecords ? ((pos / totalRecords) * 100).toFixed(1) : '0.0';
+            labels.push(label);
+            availableCounts.push(pos);
+            normalCounts.push(norm);
+            missingCounts.push(neg);
+
+            const rowFill = idx % 2 === 0 ? COLORS.white : COLORS.pale;
+            tableRows.push([
+                { text: label, options: { fill: { color: rowFill }, color: COLORS.ink, fontFace: FONT_FACE, fontSize: 9, align: 'left', valign: 'middle' } },
+                { text: toNepaliDigits(pos), options: { fill: { color: rowFill }, color: COLORS.green, bold: true, fontFace: FONT_FACE, fontSize: 9, align: 'right', valign: 'middle' } },
+                { text: toNepaliDigits(norm), options: { fill: { color: rowFill }, color: COLORS.amber, bold: true, fontFace: FONT_FACE, fontSize: 9, align: 'right', valign: 'middle' } },
+                { text: toNepaliDigits(neg), options: { fill: { color: rowFill }, color: COLORS.red, bold: true, fontFace: FONT_FACE, fontSize: 9, align: 'right', valign: 'middle' } },
+                { text: `${pct}%`, options: { fill: { color: rowFill }, color: COLORS.navy, bold: true, fontFace: FONT_FACE, fontSize: 9, align: 'right', valign: 'middle' } }
+            ]);
+        });
+
+        const maxStack = Math.max(1, ...labels.map((_, i) => availableCounts[i] + normalCounts[i] + missingCounts[i]));
+
+        // Horizontal bar charts plot index 0 at the bottom; reverse arrays so top-to-bottom matches the table
+        const chartLabels = [...labels].reverse();
+        const chartAvailable = [...availableCounts].reverse();
+        const chartNormal = [...normalCounts].reverse();
+        const chartMissing = [...missingCounts].reverse();
+
+        const chartData = [
+            { name: 'छ / अध्यावधिक', labels: chartLabels, values: chartAvailable },
+            { name: 'सामान्य', labels: chartLabels, values: chartNormal },
+            { name: 'छैन', labels: chartLabels, values: chartMissing }
+        ];
+
+        slide.addChart(pptx.ChartType.bar, chartData, {
+            x: 0.85,
+            y: 1.92,
+            w: 6.25,
+            h: 4.62,
+            barDir: 'bar',
+            barGrouping: 'stacked',
+            showTitle: false,
+            showLegend: true,
+            legendPos: 'b',
+            showValue: true,
+            dataLabelColor: COLORS.white,
+            dataLabelFontFace: FONT_FACE,
+            dataLabelFontSize: 8.5,
+            fontFace: FONT_FACE,
+            fontSize: 9,
+            catAxisLabelColor: COLORS.ink,
+            catAxisLabelFontSize: 8.5,
+            valAxisLabelColor: COLORS.muted,
+            valAxisLabelFontSize: 8.5,
+            valAxisMinVal: 0,
+            valAxisMaxVal: Math.ceil(maxStack * 1.08),
+            legendColor: COLORS.ink,
+            legendFontFace: FONT_FACE,
+            legendFontSize: 9.5,
+            valGridLine: { color: 'E2E8F0', size: 0.5 },
+            catGridLine: { style: 'none' },
+            chartArea: { fill: { color: COLORS.white } },
+            plotArea: { fill: { color: COLORS.white } },
+            chartColors: [COLORS.green, COLORS.amber, COLORS.red]
+        });
+
+        slide.addTable(tableRows, {
+            x: 7.32,
+            y: 2.15,
+            w: 5.14,
+            colW: [2.22, 0.72, 0.72, 0.66, 0.82],
+            rowH: 0.52,
+            border: { type: 'solid', color: COLORS.border, pt: 0.6 },
+            margin: [0.04, 0.06, 0.04, 0.06]
+        });
+    }
+}
+
+function sortCountsDescending(counts) {
+    const sorted = Array.from(counts.entries()).sort((a, b) => b[1] - a[1]);
+    return {
+        labels: sorted.map(([label]) => label),
+        values: sorted.map(([, value]) => value)
+    };
+}
+
+function countField(data, field, includeEmptyAsMissing = true) {
     const counts = new Map();
     data.forEach(record => {
-        const value = String(getVal(record, field) || '').trim() || 'उल्लेख नभएको';
+        const raw = String(getVal(record, field) || '').trim();
+        if (!raw && !includeEmptyAsMissing) return;
+        const value = raw || 'उल्लेख नभएको';
         counts.set(value, (counts.get(value) || 0) + 1);
     });
-    return { labels: Array.from(counts.keys()), values: Array.from(counts.values()) };
+    return sortCountsDescending(counts);
+}
+
+function normalizeMultiSelectToken(token, config) {
+    const trimmed = token.trim().replace(/\s*मार्फत$/u, 'मार्फत');
+    if (!trimmed) return '';
+    if (config.aliases && config.aliases[trimmed]) return config.aliases[trimmed];
+    if (/^अन्य(?:\s*[:(]|$)/u.test(trimmed)) return 'अन्य';
+    return trimmed;
+}
+
+function countConditionalQuestion(data, parentField, config) {
+    const matched = data.filter(record => String(getVal(record, parentField) || '').trim() === config.triggerValue);
+    if (!matched.length) return null;
+
+    if (config.type === 'multi_fields') {
+        const counts = new Map(config.fields.map(item => [item.label, 0]));
+        matched.forEach(record => {
+            config.fields.forEach(({ field, label }) => {
+                const raw = String(getVal(record, field) || '').trim();
+                if (raw && !['छैन', '0', 'false', 'no'].includes(raw.toLowerCase())) {
+                    counts.set(label, (counts.get(label) || 0) + 1);
+                }
+            });
+        });
+        return sortCountsDescending(counts);
+    }
+
+    const counts = new Map(config.options.map(option => [option, 0]));
+    matched.forEach(record => {
+        const seen = new Set();
+        const raw = String(getVal(record, config.subField) || '').trim();
+        if (raw) {
+            raw.split(',').forEach(part => {
+                const normalized = normalizeMultiSelectToken(part, config);
+                if (normalized) seen.add(normalized);
+            });
+        }
+        if (config.otherField && String(getVal(record, config.otherField) || '').trim()) {
+            seen.add('अन्य');
+        }
+        seen.forEach(token => {
+            counts.set(token, (counts.get(token) || 0) + 1);
+        });
+    });
+
+    return sortCountsDescending(counts);
+}
+
+function addTextSuggestionsSlides(pptx, records, field, title) {
+    const suggestions = records
+        .map(record => String(getVal(record, field) || '').trim())
+        .filter(Boolean);
+
+    if (!suggestions.length) {
+        const slide = pptx.addSlide({ masterName: 'MASTER_CONTENT' });
+        addSlideTitle(pptx, slide, title);
+        addReadableTextPanel(pptx, slide, 1.2, 2.2, 10.9, 2.2);
+        slide.addText('डाटा उपलब्ध छैन', {
+            x: 2.0, y: 2.95, w: 9.3, h: 0.55,
+            fontFace: FONT_FACE, fontSize: 22, bold: true, color: COLORS.muted, align: 'center', margin: 0
+        });
+        return;
+    }
+
+    const perSlide = 8;
+    const totalSlides = Math.ceil(suggestions.length / perSlide);
+    for (let start = 0; start < suggestions.length; start += perSlide) {
+        const slide = pptx.addSlide({ masterName: 'MASTER_CONTENT' });
+        const pageSuffix = totalSlides > 1 ? ` (${Math.floor(start / perSlide) + 1}/${totalSlides})` : '';
+        addSlideTitle(pptx, slide, `${title}${pageSuffix}`);
+        addReadableTextPanel(pptx, slide, 0.68, 1.72, 12.0, 5.1);
+
+        slide.addText(`कुल प्राप्त सुझाव: ${toNepaliDigits(suggestions.length)}`, {
+            x: 0.92, y: 1.84, w: 4.5, h: 0.3,
+            fontFace: FONT_FACE, fontSize: 10.5, bold: true, color: COLORS.accent, margin: 0
+        });
+
+        const chunk = suggestions.slice(start, start + perSlide);
+        const rows = [
+            [
+                { text: 'क्र.सं.', options: { fill: { color: COLORS.navy }, color: COLORS.white, bold: true, fontFace: FONT_FACE, fontSize: 10, align: 'center', valign: 'middle' } },
+                { text: 'सेवाग्राहीको सुझाव', options: { fill: { color: COLORS.navy }, color: COLORS.white, bold: true, fontFace: FONT_FACE, fontSize: 10, align: 'left', valign: 'middle' } }
+            ]
+        ];
+        chunk.forEach((text, idx) => {
+            const rowFill = idx % 2 === 0 ? COLORS.white : COLORS.pale;
+            rows.push([
+                { text: toNepaliDigits(start + idx + 1), options: { fill: { color: rowFill }, color: COLORS.navy, bold: true, fontFace: FONT_FACE, fontSize: 9.5, align: 'center', valign: 'middle' } },
+                { text, options: { fill: { color: rowFill }, color: COLORS.ink, fontFace: FONT_FACE, fontSize: 9.5, align: 'left', valign: 'middle' } }
+            ]);
+        });
+
+        slide.addTable(rows, {
+            x: 0.92,
+            y: 2.22,
+            w: 11.52,
+            colW: [0.95, 10.57],
+            rowH: 0.5,
+            border: { type: 'solid', color: COLORS.border, pt: 0.6 },
+            margin: [0.04, 0.08, 0.04, 0.08]
+        });
+    }
 }
 
 function countMonitoringField(data, field) {
@@ -334,7 +862,16 @@ function countMonitoringField(data, field) {
         const value = String(record[field] || '').trim() || 'उल्लेख नभएको';
         counts.set(value, (counts.get(value) || 0) + 1);
     });
-    return { labels: Array.from(counts.keys()), values: Array.from(counts.values()) };
+    return sortCountsDescending(counts);
+}
+
+function countUniqueValues(records, getter) {
+    const set = new Set();
+    records.forEach(record => {
+        const val = String(getter(record) || '').trim();
+        if (val) set.add(val);
+    });
+    return set.size;
 }
 
 function getAttendanceKpis() {
@@ -346,31 +883,32 @@ function getAttendanceKpis() {
     })).filter(item => item.title);
 }
 
-function addKpiSlides(pptx, backgroundDataUrl, crestImage, flagImage) {
+function addKpiSlides(pptx) {
     const kpis = getAttendanceKpis();
     if (!kpis.length) {
         throw new Error('dashboardKpiGrid मा कुनै KPI तथ्याङ्क उपलब्ध छैन।');
     }
-    const slides = [];
     for (let start = 0; start < kpis.length; start += 6) {
-        const slide = pptx.addSlide();
-        addThemeBackground(pptx, slide, backgroundDataUrl, crestImage, flagImage);
-        addSlideTitle(pptx, slide, 'समय/पोशाक अनुगमन - KPI विवरण');
+        const slide = pptx.addSlide({ masterName: 'MASTER_CONTENT' });
+        addSlideTitle(pptx, slide, 'समय/पोशाक अनुगमन — मुख्य सूचक (KPI) विवरण');
         const chunk = kpis.slice(start, start + 6);
-        const firstColumnX = (W - (Math.min(chunk.length, 3) * 3.76 + (Math.min(chunk.length, 3) - 1) * 0.32)) / 2;
+        const cols = Math.min(chunk.length, 3);
+        const firstColumnX = (W - (cols * 3.76 + (cols - 1) * 0.32)) / 2;
         chunk.forEach((kpi, index) => {
             const col = index % 3;
             const row = Math.floor(index / 3);
-            const x = firstColumnX + col * 4.08;
-            const y = 1.82 + row * 2.38;
-            slide.addShape(pptx.ShapeType.roundRect, { x, y, w: 3.76, h: 1.92, rectRadius: 0.08, fill: { color: COLORS.white, transparency: 2 }, line: { color: 'CBD5E1' } });
-            slide.addText(kpi.title, { x: x + 0.22, y: y + 0.22, w: 3.32, h: 0.45, fontFace: FONT_FACE, fontSize: 13, bold: true, color: COLORS.ink, fit: 'shrink', valign: 'mid', margin: 0 });
-            slide.addText(kpi.value, { x: x + 0.22, y: y + 0.78, w: 3.32, h: 0.5, fontFace: FONT_FACE, fontSize: 25, bold: true, color: COLORS.blue, fit: 'shrink', valign: 'mid', margin: 0 });
-            slide.addText(kpi.sub, { x: x + 0.22, y: y + 1.38, w: 3.32, h: 0.32, fontFace: FONT_FACE, fontSize: 10, color: COLORS.muted, fit: 'shrink', valign: 'mid', margin: 0 });
+            addKpiCard(pptx, slide, {
+                x: firstColumnX + col * 4.08,
+                y: 1.78 + row * 2.42,
+                w: 3.76,
+                h: 2.02,
+                label: kpi.title,
+                value: kpi.value,
+                sub: kpi.sub,
+                accentColor: CHART_PALETTE[index % CHART_PALETTE.length]
+            });
         });
-        slides.push(slide);
     }
-    return slides;
 }
 
 export async function initPptxReport() {
@@ -407,8 +945,9 @@ async function generateAndDownloadPptx() {
         throw new Error('आयोजना अनुगमनका लागि PPTX सुविधा अझै उपलब्ध छैन।');
     }
 
-    const [backgroundDataUrl, crestImage, flagImage] = await Promise.all([
-        fetchLightenedBackground('/assets/aistudio/homepage_33aa559d.jpg'),
+    const [coverBgDataUrl, contentBgDataUrl, crestImage, flagImage] = await Promise.all([
+        fetchTintedBackground('/assets/aistudio/homepage_33aa559d.jpg', 'rgba(11, 31, 51, 0.54)'),
+        fetchTintedBackground('/assets/aistudio/homepage_33aa559d.jpg', 'rgba(244, 247, 250, 0.82)'),
         fetchOptimizedPng('/assets/aistudio/coa_0c66b786.png', 256),
         fetchOptimizedPng('/assets/aistudio/nepal-flag_1f6c54c3.gif', 256)
     ]);
@@ -434,95 +973,211 @@ async function generateAndDownloadPptx() {
         monitoring: 'कार्यालय अनुगमन',
         attendance: 'समय/पोशाक अनुगमन'
     }[view];
-    let slideNumber = 1;
+
+    registerSlideMasters(pptx, coverBgDataUrl, contentBgDataUrl, crestImage, flagImage, reportTitle, reportPeriod);
+
     let fileName = 'NVC_Monitoring';
 
     if (view === 'survey') {
         fileName = 'Citizen_Survey';
-        const slide1 = pptx.addSlide();
-        addCoverSlide(pptx, slide1, 'सेवाग्राही सर्वेक्षण: अनुगमन क्षेत्र तथा भौगोलिक विवरण', geography, backgroundDataUrl, crestImage, flagImage);
-        addFooter(pptx, slide1, slideNumber++, reportTitle, reportPeriod);
+        addExecutiveCoverSlide(pptx, reportTitle, 'सेवाग्राही सर्वेक्षण: अनुगमन तथा सन्तुष्टि विश्लेषण प्रतिवेदन', geography, reportPeriod, context);
+        addGeographyMapSlide(pptx, 'सेवाग्राही सर्वेक्षण: अनुगमन क्षेत्र तथा भौगोलिक विवरण', geography);
 
-        const slide2 = pptx.addSlide();
-        addThemeBackground(pptx, slide2, backgroundDataUrl, crestImage, flagImage);
-        addSlideTitle(pptx, slide2, 'सेवाग्राही सर्वेक्षणको समग्र विवरण');
-        slide2.addShape(pptx.ShapeType.roundRect, { x: 0.68, y: 1.78, w: 3.15, h: 1.55, rectRadius: 0.08, fill: { color: COLORS.white, transparency: 2 }, line: { color: 'CBD5E1' } });
-        slide2.addText('कुल सर्वेक्षण उत्तर', { x: 0.94, y: 2.08, w: 2.6, h: 0.36, fontFace: FONT_FACE, fontSize: 14, bold: true, color: COLORS.ink, fit: 'shrink', margin: 0 });
-        slide2.addText(toNepaliDigits(appState.filteredSubmissions.length), { x: 0.94, y: 2.52, w: 2.6, h: 0.55, fontFace: FONT_FACE, fontSize: 30, bold: true, color: COLORS.blue, fit: 'shrink', margin: 0 });
+        // Slide 3: Executive Summary + Gender Breakdown
+        const summarySlide = pptx.addSlide({ masterName: 'MASTER_CONTENT' });
+        addSlideTitle(pptx, summarySlide, 'सेवाग्राही सर्वेक्षणको समग्र विवरण');
+
+        const totalResponses = appState.filteredSubmissions.length;
+        const uniqueDistricts = countUniqueValues(appState.filteredSubmissions, r => getVal(r, 'district'));
+        const uniqueOffices = countUniqueValues(appState.filteredSubmissions, r => getVal(r, 'office'));
+
+        addKpiCard(pptx, summarySlide, {
+            x: 0.68, y: 1.72, w: 3.4, h: 1.56,
+            label: 'कुल सर्वेक्षण उत्तर',
+            value: toNepaliDigits(totalResponses),
+            sub: 'संकलित सेवाग्राही प्रतिक्रिया',
+            accentColor: COLORS.blue
+        });
+        addKpiCard(pptx, summarySlide, {
+            x: 0.68, y: 3.46, w: 3.4, h: 1.56,
+            label: 'समेटिएका जिल्ला',
+            value: toNepaliDigits(uniqueDistricts),
+            sub: 'भौगोलिक पहुँच',
+            accentColor: COLORS.accent
+        });
+        addKpiCard(pptx, summarySlide, {
+            x: 0.68, y: 5.2, w: 3.4, h: 1.56,
+            label: 'समेटिएका कार्यालय',
+            value: toNepaliDigits(uniqueOffices),
+            sub: 'सेवा प्रदायक निकाय',
+            accentColor: COLORS.navy
+        });
+
         const genderLabels = ['पुरुष', 'महिला', 'अन्य'];
         const genderValues = genderLabels.map(gender => appState.filteredSubmissions.filter(record => getVal(record, 'gender') === gender).length);
         const genderItems = makeChartItems(genderLabels, genderValues);
-        addSlideTitle(pptx, slide2, 'लिङ्ग अनुसार सहभागिता', 4.05, 1.78, 5.4, 0.5, 15);
-        slide2.addChart(pptx.ChartType.doughnut, [{ name: 'लिङ्ग', labels: genderLabels, values: genderValues }], {
-            x: 4.05, y: 2.42, w: 5.4, h: 4.02,
-            showLegend: true, legendPos: 'b', showValue: true, showPercent: true,
-            showCategoryName: true, fontFace: FONT_FACE, fontSize: 11,
-            legendColor: COLORS.white, legendFontFace: FONT_FACE, legendFontSize: 13,
+
+        addReadableTextPanel(pptx, summarySlide, 4.3, 1.72, 8.38, 5.04);
+        summarySlide.addText('लिङ्ग अनुसार सहभागिता', {
+            x: 4.55, y: 1.9, w: 4.5, h: 0.38,
+            fontFace: FONT_FACE, fontSize: 15, bold: true, color: COLORS.navy, margin: 0
+        });
+        summarySlide.addChart(pptx.ChartType.doughnut, [{ name: 'लिङ्ग', labels: genderLabels, values: genderValues }], {
+            x: 4.5, y: 2.38, w: 4.5, h: 4.1,
+            holeSize: 55,
+            showLegend: true, legendPos: 'b',
+            showValue: false, showPercent: true, showCategoryName: false,
+            fontFace: FONT_FACE, fontSize: 10.5,
+            dataLabelColor: COLORS.ink, dataLabelFontFace: FONT_FACE, dataLabelFontSize: 10,
+            legendColor: COLORS.ink, legendFontFace: FONT_FACE, legendFontSize: 10.5,
+            chartArea: { fill: { color: COLORS.white } },
+            plotArea: { fill: { color: COLORS.white } },
             chartColors: ['1D4ED8', 'DB2777', '64748B']
         });
-        addReadableTextPanel(pptx, slide2, 9.65, 2.35, 2.8, 2.65);
-        let genderY = 2.45;
-        slide2.addText('विवरण', { x: 9.85, y: genderY, w: 2.55, h: 0.32, fontFace: FONT_FACE, fontSize: 15, bold: true, color: COLORS.navy, margin: 0 });
-        genderY += 0.48;
-        genderItems.forEach(item => {
-            slide2.addText(`${item.label}: ${toNepaliDigits(item.value)} (${item.percent.toFixed(1)}%)`, {
-                x: 9.85, y: genderY, w: 2.55, h: 0.42,
-                fontFace: FONT_FACE, fontSize: 12, bold: true, color: COLORS.navy, fit: 'shrink', margin: 0
-            });
-            genderY += 0.52;
+
+        summarySlide.addTable(buildBreakdownTableRows(genderItems, 'लिङ्ग'), {
+            x: 9.2, y: 2.55, w: 3.22,
+            colW: [1.32, 0.9, 1.0],
+            rowH: 0.45,
+            border: { type: 'solid', color: COLORS.border, pt: 0.6 },
+            margin: [0.04, 0.08, 0.04, 0.08]
         });
-        addFooter(pptx, slide2, slideNumber++, reportTitle, reportPeriod);
 
         for (const [field, title] of Object.entries(SURVEY_QUESTIONS)) {
             const data = countField(appState.filteredSubmissions, field);
-            const slide = pptx.addSlide();
-            addThemeBackground(pptx, slide, backgroundDataUrl, crestImage, flagImage);
+            const slide = pptx.addSlide({ masterName: 'MASTER_CONTENT' });
             const extraItems = addNativeChart(pptx, slide, title, data.labels, data.values, data.labels.length <= 5 ? 'doughnut' : 'bar');
-            addFooter(pptx, slide, slideNumber++, reportTitle, reportPeriod);
-            slideNumber = addCategoryDetailSlides(pptx, extraItems, title, backgroundDataUrl, crestImage, flagImage, reportTitle, reportPeriod, slideNumber);
+            addCategoryDetailSlides(pptx, extraItems, title);
+
+            const subConfigs = CONDITIONAL_SURVEY_SUBQUESTIONS[field] || [];
+            for (const subConfig of subConfigs) {
+                const subData = countConditionalQuestion(appState.filteredSubmissions, field, subConfig);
+                if (subData) {
+                    const subSlide = pptx.addSlide({ masterName: 'MASTER_CONTENT' });
+                    const subExtra = addNativeChart(
+                        pptx,
+                        subSlide,
+                        subConfig.title,
+                        subData.labels,
+                        subData.values,
+                        subData.labels.length <= 5 ? 'doughnut' : 'bar'
+                    );
+                    addCategoryDetailSlides(pptx, subExtra, subConfig.title);
+                }
+            }
+
+            if (field === 'main_satisfaction') {
+                addTextSuggestionsSlides(pptx, appState.filteredSubmissions, 'sujhaw', '८. सुधारका लागि सुझाव');
+
+                const goodOffices = countField(appState.filteredSubmissions, 'ramro_karyalay', false);
+                const goodSlide = pptx.addSlide({ masterName: 'MASTER_CONTENT' });
+                const goodExtra = addNativeChart(pptx, goodSlide, '९. राम्रो सेवा प्रवाह गर्ने कार्यालय', goodOffices.labels, goodOffices.values, 'bar');
+                addCategoryDetailSlides(pptx, goodExtra, '९. राम्रो सेवा प्रवाह गर्ने कार्यालय');
+
+                const weakOffices = countField(appState.filteredSubmissions, 'weak_karyalay', false);
+                const weakSlide = pptx.addSlide({ masterName: 'MASTER_CONTENT' });
+                const weakExtra = addNativeChart(pptx, weakSlide, '१०. सेवा प्रवाह कमजोर कार्यालय', weakOffices.labels, weakOffices.values, 'bar');
+                addCategoryDetailSlides(pptx, weakExtra, '१०. सेवा प्रवाह कमजोर कार्यालय');
+            }
         }
     } else if (view === 'monitoring') {
         fileName = 'Office_Monitoring';
-        const slide1 = pptx.addSlide();
-        addCoverSlide(pptx, slide1, 'कार्यालय अनुगमन: अनुगमन क्षेत्र तथा भौगोलिक विवरण', geography, backgroundDataUrl, crestImage, flagImage);
-        addFooter(pptx, slide1, slideNumber++, reportTitle, reportPeriod);
+        addExecutiveCoverSlide(pptx, reportTitle, 'कार्यालय अनुगमन: सेवा प्रवाह तथा भौतिक सुविधा मूल्याङ्कन', geography, reportPeriod, context);
+        addGeographyMapSlide(pptx, 'कार्यालय अनुगमन: अनुगमन क्षेत्र तथा भौगोलिक विवरण', geography);
 
-        const slide2 = pptx.addSlide();
-        addThemeBackground(pptx, slide2, backgroundDataUrl, crestImage, flagImage);
-        addSlideTitle(pptx, slide2, 'कुल अनुगमन संख्या');
-        slide2.addShape(pptx.ShapeType.roundRect, { x: 3.42, y: 2.05, w: 6.5, h: 2.45, rectRadius: 0.12, fill: { color: COLORS.white, transparency: 2 }, line: { color: 'CBD5E1' } });
-        slide2.addText(toNepaliDigits(appState.filteredMonitorings.length), { x: 3.9, y: 2.62, w: 5.55, h: 1.05, fontFace: FONT_FACE, fontSize: 48, bold: true, color: COLORS.blue, align: 'center', fit: 'shrink', margin: 0 });
-        slide2.addText('कुल अनुगमन', { x: 3.9, y: 3.72, w: 5.55, h: 0.38, fontFace: FONT_FACE, fontSize: 15, bold: true, color: COLORS.ink, align: 'center', fit: 'shrink', margin: 0 });
-        addFooter(pptx, slide2, slideNumber++, reportTitle, reportPeriod);
+        // Slide 3: Executive Summary Dashboard
+        const summarySlide = pptx.addSlide({ masterName: 'MASTER_CONTENT' });
+        addSlideTitle(pptx, summarySlide, 'कार्यालय अनुगमन — कार्यकारी सारांश');
+
+        const records = appState.filteredMonitorings;
+        const totalMon = records.length;
+        const uniqueDistricts = countUniqueValues(records, r => r.district || r.District);
+        const uniqueOffices = countUniqueValues(records, r => r.office || r.Office || r.office_name);
+
+        let facilityPositives = 0;
+        let facilityChecks = 0;
+        Object.keys(MONITORING_FACILITIES).forEach(field => {
+            const posLabel = field === 'f_10' ? 'अध्यावधिक' : 'छ';
+            records.forEach(record => {
+                facilityChecks++;
+                if (String(record[field] || '').trim() === posLabel) facilityPositives++;
+            });
+        });
+        const avgFacilityRate = facilityChecks ? `${((facilityPositives / facilityChecks) * 100).toFixed(1)}%` : '0.0%';
+
+        addKpiCard(pptx, summarySlide, {
+            x: 0.68, y: 1.72, w: 2.82, h: 1.68,
+            label: 'कुल अनुगमन संख्या',
+            value: toNepaliDigits(totalMon),
+            sub: 'सम्पन्न कार्यालय अनुगमन',
+            accentColor: COLORS.blue
+        });
+        addKpiCard(pptx, summarySlide, {
+            x: 3.74, y: 1.72, w: 2.82, h: 1.68,
+            label: 'समेटिएका जिल्ला',
+            value: toNepaliDigits(uniqueDistricts),
+            sub: 'भौगोलिक विस्तार',
+            accentColor: COLORS.accent
+        });
+        addKpiCard(pptx, summarySlide, {
+            x: 6.8, y: 1.72, w: 2.82, h: 1.68,
+            label: 'अनुगमनित कार्यालय',
+            value: toNepaliDigits(uniqueOffices),
+            sub: 'विभिन्न सेवा निकाय',
+            accentColor: COLORS.navy
+        });
+        addKpiCard(pptx, summarySlide, {
+            x: 9.86, y: 1.72, w: 2.82, h: 1.68,
+            label: 'औसत सुविधा उपलब्धता',
+            value: avgFacilityRate,
+            sub: '१० आधारभूत सुविधामा',
+            accentColor: COLORS.green
+        });
+
+        // Summary table of top/bottom facilities on the lower half of Slide 3
+        const facilityRates = Object.entries(MONITORING_FACILITIES).map(([field, label]) => {
+            const posLabel = field === 'f_10' ? 'अध्यावधिक' : 'छ';
+            const posCount = records.filter(r => String(r[field] || '').trim() === posLabel).length;
+            const pct = totalMon ? (posCount / totalMon) * 100 : 0;
+            return { label, value: posCount, percent: pct };
+        }).sort((a, b) => b.percent - a.percent);
+
+        addReadableTextPanel(pptx, summarySlide, 0.68, 3.64, 12.0, 3.12);
+        summarySlide.addText('आधारभूत सुविधाहरूको उपलब्धता स्थिति (उच्चदेखि न्यून)', {
+            x: 0.92, y: 3.78, w: 11.5, h: 0.34,
+            fontFace: FONT_FACE, fontSize: 13, bold: true, color: COLORS.navy, margin: 0
+        });
+
+        summarySlide.addTable(buildBreakdownTableRows(facilityRates.slice(0, 5), 'शीर्ष ५ उपलब्ध सुविधा'), {
+            x: 0.92, y: 4.2, w: 5.55,
+            colW: [3.35, 1.0, 1.2],
+            rowH: 0.4,
+            border: { type: 'solid', color: COLORS.border, pt: 0.6 },
+            margin: [0.03, 0.06, 0.03, 0.06]
+        });
+
+        summarySlide.addTable(buildBreakdownTableRows(facilityRates.slice(5, 10), 'सुधार आवश्यक ५ सुविधा'), {
+            x: 6.85, y: 4.2, w: 5.55,
+            colW: [3.35, 1.0, 1.2],
+            rowH: 0.4,
+            border: { type: 'solid', color: COLORS.border, pt: 0.6 },
+            margin: [0.03, 0.06, 0.03, 0.06]
+        });
 
         for (const [field, title] of Object.entries(MONITORING_QUESTIONS)) {
-            const data = countMonitoringField(appState.filteredMonitorings, field);
-            const slide = pptx.addSlide();
-            const slideTitle = `अनुगमन विषयगत विश्लेषण - ${title}`;
-            addThemeBackground(pptx, slide, backgroundDataUrl, crestImage, flagImage);
+            const data = countMonitoringField(records, field);
+            const slide = pptx.addSlide({ masterName: 'MASTER_CONTENT' });
+            const slideTitle = `अनुगमन विषयगत विश्लेषण — ${title}`;
             const extraItems = addNativeChart(pptx, slide, slideTitle, data.labels, data.values, data.labels.length <= 5 ? 'doughnut' : 'bar');
-            addFooter(pptx, slide, slideNumber++, reportTitle, reportPeriod);
-            slideNumber = addCategoryDetailSlides(pptx, extraItems, slideTitle, backgroundDataUrl, crestImage, flagImage, reportTitle, reportPeriod, slideNumber);
+            addCategoryDetailSlides(pptx, extraItems, slideTitle);
         }
 
-        for (const [field, title] of Object.entries(MONITORING_FACILITIES)) {
-            const options = field === 'f_10'
-                ? ['अध्यावधिक', 'छैन', 'सामान्य']
-                : ['छ', 'छैन', 'सामान्य'];
-            const values = options.map(option => appState.filteredMonitorings.filter(record => String(record[field] || '').trim() === option).length);
-            const slide = pptx.addSlide();
-            addThemeBackground(pptx, slide, backgroundDataUrl, crestImage, flagImage);
-            addNativeChart(pptx, slide, `कार्यालय सुविधा - ${title}`, options, values, 'bar');
-            addFooter(pptx, slide, slideNumber++, reportTitle, reportPeriod);
-        }
+        addFacilitySummarySlides(pptx, records);
     } else if (view === 'attendance') {
         fileName = 'Time_Dress_Monitoring';
-        const slide1 = pptx.addSlide();
-        addCoverSlide(pptx, slide1, 'समय/पोशाक अनुगमन: अनुगमन क्षेत्र तथा भौगोलिक विवरण', geography, backgroundDataUrl, crestImage, flagImage);
-        addFooter(pptx, slide1, slideNumber++, reportTitle, reportPeriod);
-
-        const kpiSlides = addKpiSlides(pptx, backgroundDataUrl, crestImage, flagImage);
-        kpiSlides.forEach(slide => addFooter(pptx, slide, slideNumber++, reportTitle, reportPeriod));
+        addExecutiveCoverSlide(pptx, reportTitle, 'समय तथा पोशाक अनुगमन: कर्मचारी अनुशासन प्रतिवेदन', geography, reportPeriod, context);
+        addGeographyMapSlide(pptx, 'समय/पोशाक अनुगमन: अनुगमन क्षेत्र तथा भौगोलिक विवरण', geography);
+        addKpiSlides(pptx);
     }
 
     if (context.fiscalYear && !/^सबै/.test(context.fiscalYear)) {

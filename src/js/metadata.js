@@ -257,6 +257,17 @@ export function resolveDistrictName(value) {
     return partial || direct;
 }
 
+export function parseSafeNumber(value, fallback = 0) {
+    if (typeof value === 'number') return Number.isFinite(value) ? value : fallback;
+    const raw = String(value ?? '').trim();
+    if (!raw) return fallback;
+    const ascii = raw
+        .replace(/[०-९]/g, ch => String(ch.charCodeAt(0) - 0x0966))
+        .replace(/,/g, '');
+    const parsed = Number(ascii);
+    return Number.isFinite(parsed) ? parsed : fallback;
+}
+
 export function getVal(obj, key, nepaliLabel = '') {
     if (!obj || typeof obj !== 'object') return '';
     if (obj[key] !== undefined && obj[key] !== null && obj[key] !== '') return obj[key];

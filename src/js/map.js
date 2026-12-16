@@ -6,7 +6,7 @@
 
 import {
     PROVINCE, DISTRICTS, DISTRICT_COORDS, DISTRICT_NAME_MAP,
-    resolveDistrictName, getVal, findProvinceIdByDistrict
+    resolveDistrictName, getVal, findProvinceIdByDistrict, parseSafeNumber
 } from './metadata.js';
 import { toNepaliDigits, getTodayNepaliFormatted } from './nepali-calendar.js';
 import { appState, requestAppsScript } from './api.js';
@@ -151,15 +151,17 @@ function computeRegionMetrics() {
         appState.filteredAttendance.forEach(r => {
             const dist = resolveDistrictName(getVal(r, 'jilla', 'जिल्ला'));
             const local = String(getVal(r, 'sthaaniya', 'स्थानीय तह') || '').trim();
-            const total = Number(r.total_staff || 0);
-            const working = Number(r.working_staff || 0);
+            const total = parseSafeNumber(getVal(r, 'total_staff'));
+            const working = parseSafeNumber(getVal(r, 'working_staff'));
+            const vacantVal = parseSafeNumber(getVal(r, 'vacant_staff'), null);
+            const vacant = vacantVal !== null ? vacantVal : Math.max(0, total - working);
             const rate = total > 0 ? Math.min(100, (working / total) * 100) : 75;
             [ensureEntry(byDistrict, dist, dist, dist), ensureEntry(byLocal, local, local, dist)].forEach(e => {
                 if (!e) return;
                 e.count++;
                 e.scoreSum += rate;
                 e.totalStaffSum += total;
-                e.vacantSum += Number(r.vacant_staff || 0);
+                e.vacantSum += vacant;
             });
         });
     } else {

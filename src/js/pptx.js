@@ -1106,8 +1106,8 @@ async function generateAndDownloadPptx() {
     }
 
     const [coverBgDataUrl, contentBgDataUrl, crestImage, flagImage] = await Promise.all([
-        fetchTintedBackground('/assets/aistudio/homepage_33aa559d.jpg', 'rgba(11, 31, 51, 0.54)'),
-        fetchTintedBackground('/assets/aistudio/homepage_33aa559d.jpg', 'rgba(244, 247, 250, 0.82)'),
+        fetchTintedBackground('/assets/aistudio/homepage_33aa559d.jpg', 'rgba(11, 31, 51, 0.38)'),
+        fetchTintedBackground('/assets/aistudio/homepage_33aa559d.jpg', 'rgba(244, 247, 250, 0.60)'),
         fetchOptimizedPng('/assets/aistudio/coa_0c66b786.png', 256),
         fetchOptimizedPng('/assets/aistudio/nepal-flag_1f6c54c3.gif', 256)
     ]);

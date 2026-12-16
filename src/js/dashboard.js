@@ -5,7 +5,7 @@
  */
 
 import {
-    PROVINCE, TAG_CONFIG, getVal, resolveDistrictName,
+    PROVINCE, TAG_CONFIG, getVal, resolveDistrictName, parseSafeNumber,
     populateProvinceSelect, updateDistrictSelect, updateMunicipalitySelect,
     findProvinceIdByDistrict, findProvinceIdByNameOrId
 } from './metadata.js';
@@ -826,9 +826,13 @@ function renderMonitoringDetailCards(data) {
 function renderAttendanceDashboard() {
     const data = appState.filteredAttendance;
     const total = data.length;
-    const totalStaff = data.reduce((acc, r) => acc + Number(r.total_staff || 0), 0);
-    const workingStaff = data.reduce((acc, r) => acc + Number(r.working_staff || 0), 0);
-    const vacantStaff = data.reduce((acc, r) => acc + Number(r.vacant_staff || 0), 0);
+    const totalStaff = data.reduce((acc, r) => acc + parseSafeNumber(getVal(r, 'total_staff')), 0);
+    const workingStaff = data.reduce((acc, r) => acc + parseSafeNumber(getVal(r, 'working_staff')), 0);
+    const vacantStaff = data.reduce((acc, r) => {
+        const rawVacant = parseSafeNumber(getVal(r, 'vacant_staff'), null);
+        if (rawVacant !== null) return acc + rawVacant;
+        return acc + Math.max(0, parseSafeNumber(getVal(r, 'total_staff')) - parseSafeNumber(getVal(r, 'working_staff')));
+    }, 0);
 
     const categoryCounts = {
         'अनुपस्थित/ढिला': 0,
@@ -1076,7 +1080,7 @@ function buildTableRowHtml(r, view) {
                 <td class="mono-num">${escapeHtml(toNepaliDigits(getFormattedNepaliDate(r.date) || '—'))}</td>
                 <td>${escapeHtml([r.jilla, r.sthaaniya].filter(Boolean).join(', ') || '—')}</td>
                 <td><strong>${escapeHtml(r.office || '—')}</strong></td>
-                <td class="mono-num">${toNepaliDigits(r.total_staff || 0)} / ${toNepaliDigits(r.working_staff || 0)}</td>
+                <td class="mono-num">${toNepaliDigits(parseSafeNumber(getVal(r, 'total_staff')))} / ${toNepaliDigits(parseSafeNumber(getVal(r, 'working_staff')))}</td>
                 <td><span class="status-badge ${flagged > 0 ? 'badge-danger' : 'badge-success'}">${toNepaliDigits(flagged)} जना</span></td>
                 <td>${actions}</td>
             </tr>
@@ -1287,8 +1291,8 @@ async function openAiSummaryModal(type = 'survey') {
         const d = appState.filteredAttendance;
         aggregates = {
             visits: d.length,
-            totalStaff: d.reduce((a, r) => a + Number(r.total_staff || 0), 0),
-            workingStaff: d.reduce((a, r) => a + Number(r.working_staff || 0), 0),
+            totalStaff: d.reduce((a, r) => a + parseSafeNumber(getVal(r, 'total_staff')), 0),
+            workingStaff: d.reduce((a, r) => a + parseSafeNumber(getVal(r, 'working_staff')), 0),
             flaggedStaff: d.reduce((a, r) => a + (Array.isArray(r.rows) ? r.rows.filter(isCountableAttendanceEntry).length : 0), 0)
         };
     } else {

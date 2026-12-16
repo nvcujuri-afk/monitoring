@@ -9,15 +9,18 @@ const W = 13.333;
 const H = 7.5;
 const FONT_FACE = 'Nirmala UI';
 const COLORS = {
-    navy: '173662',
-    blue: '1D4ED8',
+    navy: '12304A',
+    blue: '176B87',
     red: '991B1B',
     green: '15803D',
     amber: 'D97706',
     ink: '172033',
     muted: '64748B',
     white: 'FFFFFF',
-    pale: 'EFF6FF'
+    pale: 'F2F6F9',
+    canvas: 'F4F7FA',
+    border: 'DCE5EC',
+    accent: '0F766E'
 };
 
 async function fetchAsDataUrl(url) {
@@ -51,6 +54,24 @@ async function fetchOptimizedPng(url, maxDimension) {
         width: canvas.width,
         height: canvas.height
     };
+}
+
+async function fetchLightenedBackground(url, maxDimension = 1920) {
+    const image = new Image();
+    image.src = await fetchAsDataUrl(url);
+    await image.decode();
+
+    const scale = Math.min(1, maxDimension / Math.max(image.naturalWidth, image.naturalHeight));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+    const context = canvas.getContext('2d');
+    if (!context) throw new Error('Presentation background could not be prepared.');
+    context.imageSmoothingQuality = 'high';
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    context.fillStyle = 'rgba(255, 255, 255, 0.4)';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL('image/jpeg', 0.84);
 }
 
 function getContainedImageBox(image, x, y, w, h) {
@@ -119,17 +140,13 @@ function getMapSvgDataUrl() {
 }
 
 function addThemeBackground(pptx, slide, backgroundDataUrl, crestImage, flagImage) {
-    slide.background = { color: COLORS.navy };
+    slide.background = { color: COLORS.canvas };
+    slide.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: W, h: H, fill: { color: COLORS.canvas }, line: { color: COLORS.canvas, transparency: 100 } });
     if (backgroundDataUrl) {
-        slide.addImage({
-            data: backgroundDataUrl,
-            x: 0, y: 0, w: W, h: H,
-            sizing: { type: 'cover', w: W, h: H }
-        });
+        slide.addImage({ data: backgroundDataUrl, x: 0, y: 0, w: W, h: H, sizing: { type: 'cover', w: W, h: H } });
     }
-    slide.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: W, h: H, fill: { color: '0A1628', transparency: 48 }, line: { color: '0A1628', transparency: 100 } });
-
-    slide.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: W, h: 0.72, fill: { color: 'FFFFFF', transparency: 8 }, line: { color: 'FFFFFF', transparency: 100 } });
+    slide.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: W, h: 0.72, fill: { color: COLORS.white }, line: { color: COLORS.white, transparency: 100 } });
+    slide.addShape(pptx.ShapeType.line, { x: 0, y: 0.72, w: W, h: 0, line: { color: COLORS.border, width: 0.8 } });
     addContainedImage(slide, crestImage, 0.28, 0.1, 0.48, 0.5);
     slide.addText('नेपाल सरकार', { x: 0.84, y: 0.1, w: 2.2, h: 0.22, fontFace: FONT_FACE, fontSize: 10, color: COLORS.navy, bold: true, margin: 0 });
     slide.addText('राष्ट्रिय सतर्कता केन्द्र', { x: 0.84, y: 0.31, w: 2.8, h: 0.25, fontFace: FONT_FACE, fontSize: 13, color: COLORS.navy, bold: true, margin: 0 });
@@ -140,25 +157,26 @@ function addReadableTextPanel(pptx, slide, x, y, w, h) {
     slide.addShape(pptx.ShapeType.roundRect, {
         x, y, w, h,
         rectRadius: 0.06,
-        fill: { color: COLORS.navy, transparency: 18 },
-        line: { color: 'FFFFFF', transparency: 82, width: 0.5 }
+        fill: { color: COLORS.white },
+        line: { color: COLORS.border, width: 0.7 }
     });
 }
 
 function addSlideTitle(pptx, slide, title, x = 0.68, y = 0.88, w = 12.0, h = 0.72, fontSize = 22) {
     addReadableTextPanel(pptx, slide, x, y, w, h);
+    slide.addShape(pptx.ShapeType.rect, { x: x + 0.02, y: y + 0.13, w: 0.06, h: h - 0.26, fill: { color: COLORS.accent }, line: { color: COLORS.accent, transparency: 100 } });
     slide.addText(title, {
         x: x + 0.2, y: y + 0.04, w: w - 0.4, h: h - 0.08,
-        fontFace: FONT_FACE, fontSize, bold: true, color: COLORS.white,
+        fontFace: FONT_FACE, fontSize, bold: true, color: COLORS.navy,
         breakLine: false, valign: 'mid', fit: 'shrink', margin: 0
     });
 }
 
 function addFooter(pptx, slide, slideNumber, reportTitle, reportPeriod) {
-    addReadableTextPanel(pptx, slide, 0.2, 7.03, 12.95, 0.34);
-    slide.addText(reportTitle, { x: 0.32, y: 7.08, w: 4.4, h: 0.2, fontFace: FONT_FACE, fontSize: 9, bold: true, color: COLORS.white, fit: 'shrink', margin: 0 });
-    slide.addText(reportPeriod, { x: 7.5, y: 7.08, w: 4.4, h: 0.2, fontFace: FONT_FACE, fontSize: 8.5, color: COLORS.white, align: 'right', fit: 'shrink', margin: 0 });
-    slide.addText(String(slideNumber).padStart(2, '0'), { x: 12.48, y: 7.08, w: 0.48, h: 0.22, fontFace: FONT_FACE, fontSize: 9, color: COLORS.white, align: 'right', margin: 0 });
+    slide.addShape(pptx.ShapeType.line, { x: 0.3, y: 6.98, w: 12.73, h: 0, line: { color: COLORS.border, width: 0.7 } });
+    slide.addText(reportTitle, { x: 0.34, y: 7.08, w: 4.4, h: 0.2, fontFace: FONT_FACE, fontSize: 9, bold: true, color: COLORS.navy, fit: 'shrink', margin: 0 });
+    slide.addText(reportPeriod, { x: 7.5, y: 7.08, w: 4.4, h: 0.2, fontFace: FONT_FACE, fontSize: 8.5, color: COLORS.muted, align: 'right', fit: 'shrink', margin: 0 });
+    slide.addText(String(slideNumber).padStart(2, '0'), { x: 12.48, y: 7.08, w: 0.48, h: 0.22, fontFace: FONT_FACE, fontSize: 9, bold: true, color: COLORS.accent, align: 'right', margin: 0 });
 }
 
 function addCoverSlide(pptx, slide, title, geography, backgroundDataUrl, crestImage, flagImage) {
@@ -167,19 +185,19 @@ function addCoverSlide(pptx, slide, title, geography, backgroundDataUrl, crestIm
     slide.addShape(pptx.ShapeType.rect, { x: 0.72, y: 1.82, w: 11.9, h: 0.04, fill: { color: '93C5FD' }, line: { color: '93C5FD' } });
 
     addReadableTextPanel(pptx, slide, 0.65, 2.05, 3.45, 3.0);
-    slide.addText('प्रदेश', { x: 0.78, y: 2.12, w: 1.4, h: 0.28, fontFace: FONT_FACE, fontSize: 12, bold: true, color: 'BFDBFE', margin: 0 });
-    slide.addText(geography.province, { x: 0.78, y: 2.42, w: 3.2, h: 0.46, fontFace: FONT_FACE, fontSize: 18, bold: true, color: COLORS.white, fit: 'shrink', margin: 0 });
-    slide.addText('जिल्ला', { x: 0.78, y: 3.05, w: 1.4, h: 0.28, fontFace: FONT_FACE, fontSize: 12, bold: true, color: 'BFDBFE', margin: 0 });
-    slide.addText(geography.district, { x: 0.78, y: 3.35, w: 3.2, h: 0.46, fontFace: FONT_FACE, fontSize: 18, bold: true, color: COLORS.white, fit: 'shrink', margin: 0 });
-    slide.addText('स्थानीय तह', { x: 0.78, y: 3.98, w: 1.6, h: 0.28, fontFace: FONT_FACE, fontSize: 12, bold: true, color: 'BFDBFE', margin: 0 });
-    slide.addText(geography.local, { x: 0.78, y: 4.28, w: 3.2, h: 0.52, fontFace: FONT_FACE, fontSize: 18, bold: true, color: COLORS.white, fit: 'shrink', margin: 0 });
+    slide.addText('प्रदेश', { x: 0.78, y: 2.12, w: 1.4, h: 0.28, fontFace: FONT_FACE, fontSize: 12, bold: true, color: COLORS.muted, margin: 0 });
+    slide.addText(geography.province, { x: 0.78, y: 2.42, w: 3.2, h: 0.46, fontFace: FONT_FACE, fontSize: 18, bold: true, color: COLORS.navy, fit: 'shrink', margin: 0 });
+    slide.addText('जिल्ला', { x: 0.78, y: 3.05, w: 1.4, h: 0.28, fontFace: FONT_FACE, fontSize: 12, bold: true, color: COLORS.muted, margin: 0 });
+    slide.addText(geography.district, { x: 0.78, y: 3.35, w: 3.2, h: 0.46, fontFace: FONT_FACE, fontSize: 18, bold: true, color: COLORS.navy, fit: 'shrink', margin: 0 });
+    slide.addText('स्थानीय तह', { x: 0.78, y: 3.98, w: 1.6, h: 0.28, fontFace: FONT_FACE, fontSize: 12, bold: true, color: COLORS.muted, margin: 0 });
+    slide.addText(geography.local, { x: 0.78, y: 4.28, w: 3.2, h: 0.52, fontFace: FONT_FACE, fontSize: 18, bold: true, color: COLORS.navy, fit: 'shrink', margin: 0 });
 
     const mapDataUrl = getMapSvgDataUrl();
     if (mapDataUrl) {
         slide.addShape(pptx.ShapeType.roundRect, { x: 4.3, y: 2.05, w: 8.25, h: 4.55, rectRadius: 0.12, fill: { color: 'FFFFFF', transparency: 4 }, line: { color: 'FFFFFF', transparency: 65 } });
         slide.addImage({ data: mapDataUrl, x: 4.55, y: 2.3, w: 7.75, h: 4.05, sizing: { type: 'contain', w: 7.75, h: 4.05 } });
     } else {
-        slide.addText('नक्सा डाटा उपलब्ध छैन', { x: 5.1, y: 3.7, w: 6.6, h: 0.5, fontFace: FONT_FACE, fontSize: 18, color: COLORS.white, align: 'center' });
+        slide.addText('नक्सा डाटा उपलब्ध छैन', { x: 5.1, y: 3.7, w: 6.6, h: 0.5, fontFace: FONT_FACE, fontSize: 18, color: COLORS.muted, align: 'center' });
     }
 }
 
@@ -390,7 +408,7 @@ async function generateAndDownloadPptx() {
     }
 
     const [backgroundDataUrl, crestImage, flagImage] = await Promise.all([
-        fetchAsDataUrl('/assets/aistudio/homepage_33aa559d.jpg'),
+        fetchLightenedBackground('/assets/aistudio/homepage_33aa559d.jpg'),
         fetchOptimizedPng('/assets/aistudio/coa_0c66b786.png', 256),
         fetchOptimizedPng('/assets/aistudio/nepal-flag_1f6c54c3.gif', 256)
     ]);
@@ -444,12 +462,12 @@ async function generateAndDownloadPptx() {
         });
         addReadableTextPanel(pptx, slide2, 9.65, 2.35, 2.8, 2.65);
         let genderY = 2.45;
-        slide2.addText('विवरण', { x: 9.85, y: genderY, w: 2.55, h: 0.32, fontFace: FONT_FACE, fontSize: 15, bold: true, color: COLORS.white, margin: 0 });
+        slide2.addText('विवरण', { x: 9.85, y: genderY, w: 2.55, h: 0.32, fontFace: FONT_FACE, fontSize: 15, bold: true, color: COLORS.navy, margin: 0 });
         genderY += 0.48;
         genderItems.forEach(item => {
             slide2.addText(`${item.label}: ${toNepaliDigits(item.value)} (${item.percent.toFixed(1)}%)`, {
                 x: 9.85, y: genderY, w: 2.55, h: 0.42,
-                fontFace: FONT_FACE, fontSize: 12, bold: true, color: COLORS.white, fit: 'shrink', margin: 0
+                fontFace: FONT_FACE, fontSize: 12, bold: true, color: COLORS.navy, fit: 'shrink', margin: 0
             });
             genderY += 0.52;
         });

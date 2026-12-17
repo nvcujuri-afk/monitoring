@@ -55,7 +55,7 @@
 
         <div class="auth-form-pane">
             <div class="auth-card">
-                <div style="display:flex; align-items:center; gap:10px; margin-bottom:14px;">
+                <div style="display:flex; align-items:center; gap:8px; margin-bottom:11.2px;">
                     <img src="/assets/aistudio/coa_0c66b786.png" alt="" width="36" height="36" />
                     <div>
                         <div style="font-size:0.78rem; color:var(--text-muted);">राष्ट्रिय सतर्कता केन्द्र</div>
@@ -222,12 +222,12 @@
 
                     <!-- Multi-Filter Panel -->
                     <div id="dashboardFilterCard" class="card">
-                        <div class="card-header" style="margin-bottom:8px;">
+                        <div class="card-header" style="margin-bottom:6.4px;">
                             <div>
                                 <h3 class="card-title">तथ्याङ्क फिल्टर</h3>
                                 <span class="card-sub">आर्थिक वर्ष, मिति, भूगोल वा कार्यालय अनुसार छान्नुहोस्</span>
                             </div>
-                            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                            <div style="display:flex; gap:6.4px; align-items:center; flex-wrap:wrap;">
                                 <select id="themeSelector" style="width:auto;" aria-label="ड्यासबोर्ड थिम">
                                     <option value="default">डिफल्ट थिम</option>
                                     <option value="ocean">ओसन थिम</option>
@@ -402,9 +402,9 @@
                                     <h3 class="card-title">गतिशील प्रश्न विश्लेषक (Dynamic Question Analyzer)</h3>
                                     <span class="card-sub">कुनै पनि सर्वेक्षण प्रश्नको तत्काल विश्लेषण गर्नुहोस्</span>
                                 </div>
-                                <select id="dynamicAnalysisField" style="width:auto; min-width:260px;"></select>
+                                <select id="dynamicAnalysisField" style="width:auto; min-width:208px;"></select>
                             </div>
-                            <div class="chart-box" style="height:260px;"><canvas id="surveyDynamicChart"></canvas></div>
+                            <div class="chart-box" style="height:208px;"><canvas id="surveyDynamicChart"></canvas></div>
                         </div>
                     </div>
 
@@ -415,14 +415,14 @@
                             <div class="card" style="margin-bottom:0;">
                                 <div class="card-header">
                                     <h3 class="card-title">अनुगमन विषयगत विश्लेषण</h3>
-                                    <select id="monitoringFieldSelector" style="width:auto; max-width:270px;"></select>
+                                    <select id="monitoringFieldSelector" style="width:auto; max-width:216px;"></select>
                                 </div>
                                 <div class="chart-box"><canvas id="monitoringFieldChart"></canvas></div>
                             </div>
                             <div class="card" style="margin-bottom:0;">
                                 <div class="card-header">
                                     <h3 class="card-title">कार्यालय भौतिक तथा सेवाग्राही सुविधा</h3>
-                                    <select id="monitoringFacilitySelector" aria-label="सेवाग्राही सुविधा छान्नुहोस्" style="width:auto; max-width:270px;"></select>
+                                    <select id="monitoringFacilitySelector" aria-label="सेवाग्राही सुविधा छान्नुहोस्" style="width:auto; max-width:216px;"></select>
                                     <button type="button" class="btn btn-secondary btn-sm" data-cycle-chart="monitoringFacilitiesChart">प्रकार</button>
                                 </div>
                                 <div class="chart-box"><canvas id="monitoringFacilitiesChart"></canvas></div>
@@ -488,8 +488,8 @@
                                 <h3 class="card-title">नेपाल GIS अन्तरक्रियात्मक नक्सा</h3>
                                 <span id="mapStatusSummary" class="card-sub">७७ जिल्ला दृश्य</span>
                             </div>
-                            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-                                <input type="search" id="mapSearchInput" placeholder="जिल्ला / पालिका खोज..." style="width:185px;" />
+                            <div style="display:flex; gap:4.8px; flex-wrap:wrap; align-items:center;">
+                                <input type="search" id="mapSearchInput" placeholder="जिल्ला / पालिका खोज..." style="width:148px;" />
                                 <button type="button" id="mapLevelDistrictBtn" class="btn btn-secondary btn-sm is-active">७७ जिल्ला</button>
                                 <button type="button" id="mapLevelLocalBtn" class="btn btn-secondary btn-sm">स्थानीय तह</button>
                                 <button type="button" id="mapZoomInBtn" class="btn btn-secondary btn-sm" title="Zoom In">+</button>
@@ -518,11 +518,11 @@
                     <!-- PAGINATED DATA TABLE -->
                     <div class="card">
                         <div class="card-header">
-                            <div style="display:flex; align-items:center; gap:10px;">
+                            <div style="display:flex; align-items:center; gap:8px;">
                                 <h3 class="card-title">विस्तृत अभिलेख तालिका</h3>
                                 <span id="tableTotalBadge" class="status-badge badge-info mono-num">० अभिलेख</span>
                             </div>
-                            <input type="search" id="tableSearchInput" placeholder="तालिकामा खोज्नुहोस्..." style="width:240px;" />
+                            <input type="search" id="tableSearchInput" placeholder="तालिकामा खोज्नुहोस्..." style="width:192px;" />
                         </div>
                         <div class="table-scroll">
                             <table class="data-table">
@@ -601,7 +601,7 @@
                                 <tr id="survey-failure-reasons-row" style="display:none;">
                                     <td class="form-label-cell">४.४ भएन भने कारण:</td>
                                     <td>
-                                        <div class="check-group" style="flex-direction:column; gap:8px;">
+                                        <div class="check-group" style="flex-direction:column; gap:6.4px;">
                                             <label><input type="checkbox" name="karan_kagajat" value="तोकिएको कागजात पेश नगरेकोले" /> तोकिएको कागजात पेश नगरेकोले</label>
                                             <label><input type="checkbox" name="karan_karmachari" value="कर्मचारी नभएकोले" /> सम्बन्धित कर्मचारी नभएकोले</label>
                                             <label><input type="checkbox" name="karan_na" value="कर्मचारी भएपनि काम नगरेकोले" /> कर्मचारी भएपनि काम नगरेकोले</label>
@@ -658,7 +658,7 @@
                                     <tr>
                                         <td class="form-label-cell">सन्तुष्ट भए कारण:</td>
                                         <td>
-                                            <div class="check-group" style="flex-direction:column; gap:7px;">
+                                            <div class="check-group" style="flex-direction:column; gap:5.6px;">
                                                 <label><input type="checkbox" name="santushti_positive" value="समयमै काम भएको" /> समयमै काम भएको</label>
                                                 <label><input type="checkbox" name="santushti_positive" value="सेवा शुल्क उचित भएको" /> सेवा शुल्क उचित भएको</label>
                                                 <label><input type="checkbox" name="santushti_positive" value="सेवा गुणस्तरीय भएको" /> सेवा गुणस्तरीय भएको</label>
@@ -666,7 +666,7 @@
                                                 <label><input type="checkbox" name="santushti_positive" value="कर्मचारीको व्यवहार राम्रो रहेको" /> कर्मचारीको व्यवहार राम्रो रहेको</label>
                                                 <label><input type="checkbox" name="santushti_positive" value="अन्य" id="pos_other_cb" /> अन्य</label>
                                             </div>
-                                            <div class="voice-input-wrapper" id="pos_other_wrapper" style="display:none; margin-top:8px;">
+                                            <div class="voice-input-wrapper" id="pos_other_wrapper" style="display:none; margin-top:6.4px;">
                                                 <input type="text" id="pos_other_text" name="santushti_positive_other_val" placeholder="कारण लेख्नुहोस्..." maxlength="200" />
                                                 <button type="button" class="voice-btn" data-voice-target="pos_other_text">🎤</button>
                                                 <button type="button" class="clear-btn" data-clear-target="pos_other_text">✕</button>
@@ -681,7 +681,7 @@
                                     <tr>
                                         <td class="form-label-cell">असन्तुष्ट भए कारण:</td>
                                         <td>
-                                            <div class="check-group" style="flex-direction:column; gap:7px;">
+                                            <div class="check-group" style="flex-direction:column; gap:5.6px;">
                                                 <label><input type="checkbox" name="santushti_negative" value="समयमा काम नभएको" /> समयमा काम नभएको</label>
                                                 <label><input type="checkbox" name="santushti_negative" value="सेवा शुल्क बढी भएको" /> सेवा शुल्क बढी भएको</label>
                                                 <label><input type="checkbox" name="santushti_negative" value="सेवा गुणस्तरीय नभएको" /> सेवा गुणस्तरीय नभएको</label>
@@ -690,7 +690,7 @@
                                                 <label><input type="checkbox" name="santushti_negative" value="अतिरिक्त रकम दिनुपरेकोले" /> अतिरिक्त रकम दिनुपरेकोले</label>
                                                 <label><input type="checkbox" name="santushti_negative" value="अन्य" id="neg_other_cb" /> अन्य</label>
                                             </div>
-                                            <div class="voice-input-wrapper" id="neg_other_wrapper" style="display:none; margin-top:8px;">
+                                            <div class="voice-input-wrapper" id="neg_other_wrapper" style="display:none; margin-top:6.4px;">
                                                 <input type="text" id="neg_other_text" name="santushti_negative_other_val" placeholder="कारण लेख्नुहोस्..." maxlength="200" />
                                                 <button type="button" class="voice-btn" data-voice-target="neg_other_text">🎤</button>
                                                 <button type="button" class="clear-btn" data-clear-target="neg_other_text">✕</button>
@@ -732,13 +732,13 @@
                                 <tr id="survey-yojana-dissatisfaction-row" style="display:none;">
                                     <td class="form-label-cell">१९. योजना असन्तुष्टिको कारण:</td>
                                     <td>
-                                        <div class="check-group" style="flex-direction:column; gap:7px;">
+                                        <div class="check-group" style="flex-direction:column; gap:5.6px;">
                                             <label><input type="checkbox" name="asantushti_karan_yojana" value="तोकिएको समयमा योजना सम्पन्न नभएकोले" /> तोकिएको समयमा सम्पन्न नभएकोले</label>
                                             <label><input type="checkbox" name="asantushti_karan_yojana" value="गुणस्तर कमजोर भएकोले" /> गुणस्तर कमजोर भएकोले</label>
                                             <label><input type="checkbox" name="asantushti_karan_yojana" value="मापदण्ड विपरीत भएकोले" /> मापदण्ड विपरीत भएकोले</label>
                                             <label><input type="checkbox" name="asantushti_karan_yojana" value="अन्य (लेख्नुहोस्)" id="yojana_other_cb" /> अन्य</label>
                                         </div>
-                                        <div class="voice-input-wrapper" id="yojana_other_wrapper" style="display:none; margin-top:8px;">
+                                        <div class="voice-input-wrapper" id="yojana_other_wrapper" style="display:none; margin-top:6.4px;">
                                             <input type="text" id="yojana_other_text" name="asantushti_karan_other" placeholder="कारण लेख्नुहोस्..." maxlength="200" />
                                             <button type="button" class="voice-btn" data-voice-target="yojana_other_text">🎤</button>
                                             <button type="button" class="clear-btn" data-clear-target="yojana_other_text">✕</button>
@@ -894,7 +894,7 @@
                                     <tbody id="attendanceEntryBody"></tbody>
                                 </table>
                             </div>
-                            <div style="margin:10px 0 18px;">
+                            <div style="margin:8px 0 14.4px;">
                                 <button type="button" id="addAttendanceRowBtn" class="btn btn-secondary btn-sm">+ कर्मचारी थप्नुहोस्</button>
                             </div>
 
@@ -1036,7 +1036,7 @@
                             <h3 class="card-title">+ नयाँ अनुगमन तालिका बनाउनुहोस्</h3>
                             <span id="scheduleFormArrow">▼</span>
                         </div>
-                        <div id="scheduleFormBody" style="display:none; margin-top:14px;">
+                        <div id="scheduleFormBody" style="display:none; margin-top:11.2px;">
                             <form id="scheduleForm">
                                 <div class="form-grid">
                                     <div class="field-group"><label for="sched_type">अनुगमन प्रकार *</label><select id="sched_type" required><option value="">प्रकार छान्नुहोस्</option><option value="कार्यालय अनुगमन">कार्यालय अनुगमन</option><option value="समय/पोशाक अनुगमन">समय/पोशाक अनुगमन</option><option value="आयोजना अनुगमन">आयोजना अनुगमन</option><option value="सर्वेक्षण">सर्वेक्षण</option></select></div>
@@ -1051,7 +1051,7 @@
                                     <div class="field-group"><label for="sched_priority">प्राथमिकता</label><select id="sched_priority"><option value="मध्यम">मध्यम</option><option value="उच्च">उच्च</option><option value="न्यून">न्यून</option></select></div>
                                     <div class="field-group"><label for="sched_remark">टिप्पणी</label><input type="text" id="sched_remark" /></div>
                                 </div>
-                                <div style="margin-top:12px;"><button type="button" id="submitSchedule" class="btn btn-primary">तालिका सुरक्षित गर्नुहोस्</button></div>
+                                <div style="margin-top:9.6px;"><button type="button" id="submitSchedule" class="btn btn-primary">तालिका सुरक्षित गर्नुहोस्</button></div>
                             </form>
                         </div>
                     </div>
@@ -1059,10 +1059,10 @@
                     <div class="card">
                         <div class="card-header">
                             <h3 class="card-title">अनुगमन तालिका सूची</h3>
-                            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                            <div style="display:flex; gap:6.4px; flex-wrap:wrap;">
                                 <select id="schedFilterType" style="width:auto;"><option value="">सबै प्रकार</option><option value="कार्यालय अनुगमन">कार्यालय अनुगमन</option><option value="समय/पोशाक अनुगमन">समय/पोशाक अनुगमन</option><option value="आयोजना अनुगमन">आयोजना अनुगमन</option><option value="सर्वेक्षण">सर्वेक्षण</option></select>
                                 <select id="schedFilterStatus" style="width:auto;"><option value="">सबै स्थिति</option><option value="योजना बनाइएको">योजना बनाइएको</option><option value="सम्पन्न">सम्पन्न</option><option value="ढिला भएको">ढिला भएको</option></select>
-                                <input type="search" id="schedSearchInput" placeholder="खोज..." style="width:180px;" />
+                                <input type="search" id="schedSearchInput" placeholder="खोज..." style="width:144px;" />
                                 <button type="button" id="refreshSchedulesBtn" class="btn btn-secondary btn-sm">ताजा गर्नुहोस्</button>
                             </div>
                         </div>
@@ -1075,15 +1075,15 @@
                     <div class="card">
                         <div class="card-header">
                             <h3 class="card-title">प्रयोगकर्ता व्यवस्थापन</h3>
-                            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                                <input type="search" id="userSearchInput" placeholder="प्रयोगकर्ता खोज..." style="width:200px;" />
+                            <div style="display:flex; gap:6.4px; flex-wrap:wrap;">
+                                <input type="search" id="userSearchInput" placeholder="प्रयोगकर्ता खोज..." style="width:160px;" />
                                 <button type="button" id="loadUsersBtn" class="btn btn-secondary btn-sm">सबै प्रयोगकर्ता</button>
                                 <button type="button" id="loadPendingRegBtn" class="btn btn-secondary btn-sm">दर्ता अनुरोध</button>
                                 <button type="button" id="loadResetReqBtn" class="btn btn-secondary btn-sm">पासवर्ड रिसेट</button>
                                 <button type="button" id="openCreateUserModalBtn" class="btn btn-primary btn-sm">+ नयाँ प्रयोगकर्ता</button>
                             </div>
                         </div>
-                        <div id="pendingRequestsContainer" style="margin-bottom:14px;"></div>
+                        <div id="pendingRequestsContainer" style="margin-bottom:11.2px;"></div>
                         <div id="usersTableContainer"></div>
                     </div>
                 </section>
@@ -1093,8 +1093,8 @@
                     <div class="card">
                         <div class="card-header">
                             <h3 class="card-title">प्रणाली अडिट लग</h3>
-                            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                                <input type="search" id="auditSearchInput" placeholder="लग खोज्नुहोस्..." style="width:210px;" />
+                            <div style="display:flex; gap:6.4px; flex-wrap:wrap;">
+                                <input type="search" id="auditSearchInput" placeholder="लग खोज्नुहोस्..." style="width:168px;" />
                                 <button type="button" id="loadAuditLogBtn" class="btn btn-secondary btn-sm">ताजा गर्नुहोस्</button>
                                 <button type="button" id="clearAuditLogBtn" class="btn btn-danger btn-sm">लग खाली गर्नुहोस्</button>
                             </div>
@@ -1105,7 +1105,7 @@
 
                 <!-- ==================== 9. SETTINGS (ADMIN) ==================== -->
                 <section id="settings-tab" class="app-panel">
-                    <div class="card" style="max-width:720px;">
+                    <div class="card" style="max-width:576px;">
                         <div class="card-header"><h3 class="card-title">प्रणाली सेटिङ्गस्</h3></div>
                         <div class="field-group">
                             <label for="settingsThemeSelect">ड्यासबोर्ड र चार्ट थिम</label>
@@ -1125,9 +1125,9 @@
                             <label class="check-inline"><input type="checkbox" id="settingsAutoRefresh" /> प्रत्येक ३० सेकेन्डमा स्वतः डाटा ताजा गर्नुहोस्</label>
                         </div>
 
-                        <div style="margin-top:20px; padding-top:16px; border-top:1px solid var(--border);">
-                            <h4 style="margin:0 0 8px; font-size:1rem;">Google Sheet (Apps Script Code.gs) डाटाबेस जडान</h4>
-                            <p class="muted-text" style="margin:0 0 12px; font-size:0.86rem;">
+                        <div style="margin-top:16px; padding-top:12.8px; border-top:0.8px solid var(--border);">
+                            <h4 style="margin:0 0 6.4px; font-size:1rem;">Google Sheet (Apps Script Code.gs) डाटाबेस जडान</h4>
+                            <p class="muted-text" style="margin:0 0 9.6px; font-size:0.86rem;">
                                 तपाईंको Google Sheet मा <code>Code.gs</code> Deploy गरेपछि प्राप्त Web App URL यहाँ राखी परीक्षण गर्नुहोस्। खाली छोडेमा डिफल्ट सर्भर प्रयोग हुनेछ।
                             </p>
                             <div class="field-group">
@@ -1138,13 +1138,13 @@
                                 <label for="authScriptUrlInput">छुट्टै लगइन Web App URL (ऐच्छिक)</label>
                                 <input type="url" id="authScriptUrlInput" placeholder="एउटै Code.gs प्रयोग गर्दा खाली छोड्नुहोस्" />
                             </div>
-                            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                            <div style="display:flex; gap:8px; flex-wrap:wrap;">
                                 <button type="button" id="saveAndTestScriptUrlBtn" class="btn btn-primary btn-sm">URL सुरक्षित र जडान परीक्षण गर्नुहोस्</button>
                                 <button type="button" id="resetScriptUrlBtn" class="btn btn-secondary btn-sm">डिफल्ट पुनर्स्थापना</button>
                             </div>
                         </div>
 
-                        <div style="margin-top:18px; padding-top:14px; border-top:1px solid var(--border); display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                        <div style="margin-top:14.4px; padding-top:11.2px; border-top:0.8px solid var(--border); display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
                             <span>सिङ्क हुन बाँकी अफलाइन रेकर्ड: <strong id="pendingSyncCount" class="mono-num">0</strong></span>
                             <button type="button" id="manualSyncBtn" class="btn btn-primary btn-sm">अहिले सिङ्क गर्नुहोस्</button>
                             <button type="button" id="clearCacheBtn" class="btn btn-secondary btn-sm">स्थानीय क्यास सफा गर्नुहोस्</button>
@@ -1154,7 +1154,7 @@
 
                 <!-- ==================== 10. CHANGE PASSWORD TAB ==================== -->
                 <section id="change-password-tab" class="app-panel">
-                    <div class="card" style="max-width:480px;">
+                    <div class="card" style="max-width:384px;">
                         <div class="card-header"><h3 class="card-title">पासवर्ड परिवर्तन</h3></div>
                         <form id="dashboardChangePasswordForm">
                             <div class="field-group"><label for="dashCurrentPassword">हालको पासवर्ड</label><input type="password" id="dashCurrentPassword" required /></div>
@@ -1184,7 +1184,7 @@
                     <div class="field-group"><label for="signupLocalLevel">स्थानीय तह</label><select id="signupLocalLevel"><option value="">स्थानीय तह छान्नुहोस्</option></select></div>
                     <div class="field-group"><label for="signupOffice">कार्यालयको नाम *</label><input type="text" id="signupOffice" required /></div>
                 </div>
-                <div style="margin-top:14px; text-align:right;"><button type="submit" class="btn btn-primary">दर्ता अनुरोध पठाउनुहोस्</button></div>
+                <div style="margin-top:11.2px; text-align:right;"><button type="submit" class="btn btn-primary">दर्ता अनुरोध पठाउनुहोस्</button></div>
             </form>
         </div>
     </div>
@@ -1229,7 +1229,7 @@
                     <div class="field-group"><label for="ufOfficeName">कार्यालय</label><input type="text" id="ufOfficeName" /></div>
                     <div class="field-group"><label for="ufStatus">स्थिति</label><select id="ufStatus"><option value="active">Active</option><option value="pending">Pending</option></select></div>
                 </div>
-                <div style="margin-top:14px; text-align:right;"><button type="submit" class="btn btn-primary">सुरक्षित गर्नुहोस्</button></div>
+                <div style="margin-top:11.2px; text-align:right;"><button type="submit" class="btn btn-primary">सुरक्षित गर्नुहोस्</button></div>
             </form>
         </div>
     </div>
@@ -1238,7 +1238,7 @@
         <div class="modal-box modal-lg">
             <div class="modal-header">
                 <h3 id="aiSummaryTitle">AI विश्लेषण र सुधार सुझाव</h3>
-                <div style="display:flex; gap:8px;">
+                <div style="display:flex; gap:6.4px;">
                     <button type="button" id="saveAiSummaryBtn" class="btn btn-secondary btn-sm">Google Sheet मा सेभ</button>
                     <button type="button" id="closeAiSummaryBtn" class="btn-icon-sm">✕</button>
                 </div>
@@ -1271,7 +1271,7 @@
     <div id="appDialogModal" class="modal-overlay">
         <div class="modal-box modal-sm">
             <div class="modal-header">
-                <div style="display:flex; align-items:center; gap:10px;">
+                <div style="display:flex; align-items:center; gap:8px;">
                     <span id="appDialogTypeBadge" class="dialog-status-badge status-info"></span>
                     <h3 id="appDialogTitle">सूचना</h3>
                 </div>

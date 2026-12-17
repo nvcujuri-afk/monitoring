@@ -1,4 +1,5 @@
 import PptxGenJS from 'pptxgenjs';
+import JSZip from 'jszip';
 import { appState } from './api.js';
 import { getVal, resolveDistrictName } from './metadata.js';
 import { toNepaliDigits } from './nepali-calendar.js';
@@ -220,79 +221,85 @@ function getReportPeriod(context) {
     return 'सबै उपलब्ध अवधि';
 }
 
-function getMapSvgDataUrl() {
+async function getMapImageDataUrl() {
     const svg = document.querySelector('#nepalMapCanvas svg');
     if (!svg) return null;
     const clone = svg.cloneNode(true);
     clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-    clone.setAttribute('width', '1000');
-    clone.setAttribute('height', '540');
+    clone.setAttribute('width', '1400');
+    clone.setAttribute('height', '756');
     const text = new XMLSerializer().serializeToString(clone);
-    return `data:image/svg+xml;base64,${btoa(unescape(encodeURIComponent(text)))}`;
+    const svgDataUrl = `data:image/svg+xml;base64,${btoa(unescape(encodeURIComponent(text)))}`;
+
+    try {
+        const img = new Image();
+        img.src = svgDataUrl;
+        await img.decode();
+        const canvas = document.createElement('canvas');
+        canvas.width = 1400;
+        canvas.height = 756;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return svgDataUrl;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        return canvas.toDataURL('image/png');
+    } catch {
+        return svgDataUrl;
+    }
 }
 
 function registerSlideMasters(pptx, coverBgDataUrl, contentBgDataUrl, crestImage, flagImage, reportTitle, reportPeriod) {
-    const crestBox = crestImage ? getContainedImageBox(crestImage, 0.3, 0.1, 0.46, 0.48) : null;
-    const flagBox = flagImage ? getContainedImageBox(flagImage, 12.52, 0.1, 0.46, 0.48) : null;
+    pptx._themeContext = {
+        coverBgDataUrl,
+        contentBgDataUrl,
+        crestImage,
+        flagImage,
+        crestBox: crestImage ? getContainedImageBox(crestImage, 0.3, 0.1, 0.46, 0.48) : null,
+        flagBox: flagImage ? getContainedImageBox(flagImage, 12.52, 0.1, 0.46, 0.48) : null,
+        reportTitle,
+        reportPeriod
+    };
+    pptx._slideNumCounter = 1;
+}
 
-    const coverObjects = [];
-    if (coverBgDataUrl) {
-        coverObjects.push({ image: { data: coverBgDataUrl, x: 0, y: 0, w: W, h: H, sizing: { type: 'cover', w: W, h: H } } });
+function addContentSlide(pptx) {
+    pptx._slideNumCounter = (pptx._slideNumCounter || 1) + 1;
+    const ctx = pptx._themeContext || {};
+    const slide = pptx.addSlide();
+    slide.background = { color: COLORS.canvas };
+    if (ctx.contentBgDataUrl) {
+        slide.addImage({ data: ctx.contentBgDataUrl, x: 0, y: 0, w: W, h: H, sizing: { type: 'cover', w: W, h: H } });
     }
-    coverObjects.push(
-        { rect: { x: 0, y: 0, w: 0.16, h: H, fill: { color: COLORS.accent }, line: { color: COLORS.accent, transparency: 100 } } },
-        { rect: { x: 0, y: 7.22, w: W, h: 0.28, fill: { color: COLORS.navy }, line: { color: COLORS.navy, transparency: 100 } } }
-    );
-    if (crestImage && crestBox) {
-        coverObjects.push({ image: { data: crestImage.data, ...crestBox } });
+    slide.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: W, h: 0.05, fill: { color: COLORS.accent }, line: { color: COLORS.accent, transparency: 100 } });
+    slide.addShape(pptx.ShapeType.rect, { x: 0, y: 0.05, w: W, h: 0.65, fill: { color: COLORS.white }, line: { color: COLORS.white, transparency: 100 } });
+    slide.addShape(pptx.ShapeType.line, { x: 0, y: 0.7, w: W, h: 0, line: { color: COLORS.border, width: 0.8 } });
+    slide.addText('नेपाल सरकार', { x: 0.86, y: 0.11, w: 2.5, h: 0.22, fontFace: FONT_FACE, fontSize: 9.5, color: COLORS.muted, bold: true, margin: 0 });
+    slide.addText('राष्ट्रिय सतर्कता केन्द्र', { x: 0.86, y: 0.31, w: 3.4, h: 0.28, fontFace: FONT_FACE, fontSize: 12.5, color: COLORS.navy, bold: true, margin: 0 });
+    if (ctx.crestImage && ctx.crestBox) {
+        slide.addImage({ data: ctx.crestImage.data, ...ctx.crestBox });
     }
-    if (flagImage && flagBox) {
-        coverObjects.push({ image: { data: flagImage.data, ...flagBox } });
+    if (ctx.flagImage && ctx.flagBox) {
+        slide.addImage({ data: ctx.flagImage.data, ...ctx.flagBox });
     }
-
-    pptx.defineSlideMaster({
-        title: 'MASTER_COVER',
-        background: { color: COLORS.navyDark },
-        objects: coverObjects
+    slide.addShape(pptx.ShapeType.rect, { x: 0, y: 7.0, w: W, h: 0.5, fill: { color: COLORS.white, transparency: 10 }, line: { color: COLORS.white, transparency: 100 } });
+    slide.addShape(pptx.ShapeType.line, { x: 0.32, y: 7.0, w: 12.69, h: 0, line: { color: COLORS.border, width: 0.7 } });
+    slide.addText(ctx.reportTitle || '', { x: 0.34, y: 7.08, w: 4.5, h: 0.24, fontFace: FONT_FACE, fontSize: 9, bold: true, color: COLORS.navy, fit: 'shrink', margin: 0 });
+    slide.addText(ctx.reportPeriod || '', { x: 7.3, y: 7.08, w: 4.85, h: 0.24, fontFace: FONT_FACE, fontSize: 8.5, color: COLORS.muted, align: 'right', fit: 'shrink', margin: 0 });
+    slide.addShape(pptx.ShapeType.rect, { x: 12.42, y: 7.07, w: 0.58, h: 0.26, fill: { color: COLORS.pale }, line: { color: COLORS.border, width: 0.5 } });
+    slide.addText(String(pptx._slideNumCounter).padStart(2, '0'), {
+        x: 12.42,
+        y: 7.07,
+        w: 0.58,
+        h: 0.26,
+        fontFace: FONT_FACE,
+        fontSize: 9,
+        bold: true,
+        color: COLORS.accent,
+        align: 'center',
+        valign: 'mid',
+        margin: 0
     });
-
-    const contentObjects = [];
-    if (contentBgDataUrl) {
-        contentObjects.push({ image: { data: contentBgDataUrl, x: 0, y: 0, w: W, h: H, sizing: { type: 'cover', w: W, h: H } } });
-    }
-    contentObjects.push(
-        { rect: { x: 0, y: 0, w: W, h: 0.68, fill: { color: COLORS.white }, line: { color: COLORS.white, transparency: 100 } } },
-        { line: { x: 0, y: 0.68, w: W, h: 0, line: { color: COLORS.border, width: 0.8 } } },
-        { text: { text: 'नेपाल सरकार', options: { x: 0.86, y: 0.09, w: 2.5, h: 0.22, fontFace: FONT_FACE, fontSize: 9.5, color: COLORS.muted, bold: true, margin: 0 } } },
-        { text: { text: 'राष्ट्रिय सतर्कता केन्द्र', options: { x: 0.86, y: 0.29, w: 3.2, h: 0.28, fontFace: FONT_FACE, fontSize: 12.5, color: COLORS.navy, bold: true, margin: 0 } } },
-        { line: { x: 0.32, y: 7.0, w: 12.69, h: 0, line: { color: COLORS.border, width: 0.7 } } },
-        { text: { text: reportTitle, options: { x: 0.34, y: 7.08, w: 4.5, h: 0.22, fontFace: FONT_FACE, fontSize: 9, bold: true, color: COLORS.navy, fit: 'shrink', margin: 0 } } },
-        { text: { text: reportPeriod, options: { x: 7.4, y: 7.08, w: 4.85, h: 0.22, fontFace: FONT_FACE, fontSize: 8.5, color: COLORS.muted, align: 'right', fit: 'shrink', margin: 0 } } }
-    );
-
-    if (crestImage && crestBox) {
-        contentObjects.push({ image: { data: crestImage.data, ...crestBox } });
-    }
-    if (flagImage && flagBox) {
-        contentObjects.push({ image: { data: flagImage.data, ...flagBox } });
-    }
-
-    pptx.defineSlideMaster({
-        title: 'MASTER_CONTENT',
-        background: { color: COLORS.canvas },
-        objects: contentObjects,
-        slideNumber: {
-            x: 12.48,
-            y: 7.07,
-            w: 0.5,
-            h: 0.22,
-            fontFace: FONT_FACE,
-            fontSize: 9,
-            bold: true,
-            color: COLORS.accent,
-            align: 'right'
-        }
-    });
+    return slide;
 }
 
 function addReadableTextPanel(pptx, slide, x, y, w, h, fillColor = COLORS.white) {
@@ -345,7 +352,20 @@ function addKpiCard(pptx, slide, { x, y, w, h, label, value, sub = '', accentCol
 }
 
 function addExecutiveCoverSlide(pptx, reportTitle, subtitle, geography, reportPeriod, context) {
-    const slide = pptx.addSlide({ masterName: 'MASTER_COVER' });
+    const ctx = pptx._themeContext || {};
+    const slide = pptx.addSlide();
+    slide.background = { color: COLORS.navyDark };
+    if (ctx.coverBgDataUrl) {
+        slide.addImage({ data: ctx.coverBgDataUrl, x: 0, y: 0, w: W, h: H, sizing: { type: 'cover', w: W, h: H } });
+    }
+    slide.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 0.16, h: H, fill: { color: COLORS.accent }, line: { color: COLORS.accent, transparency: 100 } });
+    slide.addShape(pptx.ShapeType.rect, { x: 0, y: 7.22, w: W, h: 0.28, fill: { color: COLORS.navy }, line: { color: COLORS.navy, transparency: 100 } });
+    if (ctx.crestImage && ctx.crestBox) {
+        slide.addImage({ data: ctx.crestImage.data, ...ctx.crestBox });
+    }
+    if (ctx.flagImage && ctx.flagBox) {
+        slide.addImage({ data: ctx.flagImage.data, ...ctx.flagBox });
+    }
 
     slide.addText('नेपाल सरकार  •  राष्ट्रिय सतर्कता केन्द्र', {
         x: 0.86, y: 0.22, w: 7.5, h: 0.34,
@@ -412,8 +432,8 @@ function addExecutiveCoverSlide(pptx, reportTitle, subtitle, geography, reportPe
     });
 }
 
-function addGeographyMapSlide(pptx, title, geography) {
-    const slide = pptx.addSlide({ masterName: 'MASTER_CONTENT' });
+async function addGeographyMapSlide(pptx, title, geography) {
+    const slide = addContentSlide(pptx);
     addSlideTitle(pptx, slide, title);
 
     const geoRows = [
@@ -441,7 +461,7 @@ function addGeographyMapSlide(pptx, title, geography) {
         });
     });
 
-    const mapDataUrl = getMapSvgDataUrl();
+    const mapDataUrl = await getMapImageDataUrl();
     addReadableTextPanel(pptx, slide, 4.42, 1.78, 8.26, 4.92);
     if (mapDataUrl) {
         slide.addImage({ data: mapDataUrl, x: 4.65, y: 2.02, w: 7.8, h: 4.44, sizing: { type: 'contain', w: 7.8, h: 4.44 } });
@@ -533,19 +553,36 @@ function addNativeChart(pptx, slide, title, labels, values, chartType = 'doughnu
         chartColors: CHART_PALETTE
     };
 
+    // Subtle sample-size pill on the top-right of the content panel
+    slide.addShape(pptx.ShapeType.roundRect, {
+        x: 10.65, y: 1.84, w: 1.82, h: 0.3,
+        rectRadius: 0.14,
+        fill: { color: COLORS.pale },
+        line: { color: COLORS.border, width: 0.6 }
+    });
+    slide.addText(`कुल उत्तर: ${toNepaliDigits(total)}`, {
+        x: 10.72, y: 1.85, w: 1.68, h: 0.28,
+        fontFace: FONT_FACE, fontSize: 9.5, bold: true, color: COLORS.navy,
+        align: 'center', valign: 'mid', fit: 'shrink', margin: 0
+    });
+
     if (chartType === 'doughnut') {
         slide.addChart(pptx.ChartType.doughnut, data, {
             ...baseChartOptions,
-            holeSize: 55,
+            holeSize: 58,
             showLegend: true,
             legendPos: 'b',
             showValue: false,
             showPercent: true,
             showCategoryName: false,
+            dataLabelColor: COLORS.white,
+            dataLabelFontBold: true,
+            dataLabelFontSize: 10.5,
             dataLabelPosition: 'bestFit'
         });
     } else if (chartType === 'bar') {
         // Horizontal bar charts plot index 0 at the bottom; reverse so top-to-bottom matches the table
+        const maxChartVal = Math.max(1, ...chartValues);
         const barData = [{
             name: title,
             labels: [...chartLabels].reverse(),
@@ -554,12 +591,15 @@ function addNativeChart(pptx, slide, title, labels, values, chartType = 'doughnu
         slide.addChart(pptx.ChartType.bar, barData, {
             ...baseChartOptions,
             barDir: 'bar',
+            barGapWidthPct: 45,
             showLegend: false,
             showValue: true,
             showPercent: false,
             showCategoryName: false,
             dataLabelPosition: 'outEnd',
             catAxisLabelRotate: 0,
+            valAxisMinVal: 0,
+            valAxisMaxVal: Math.ceil(maxChartVal * 1.15),
             valGridLine: { color: 'E2E8F0', size: 0.5 },
             catGridLine: { style: 'none' }
         });
@@ -578,12 +618,12 @@ function addNativeChart(pptx, slide, title, labels, values, chartType = 'doughnu
     const tableItems = items.slice(0, 9);
     slide.addTable(buildBreakdownTableRows(tableItems, 'वर्ग / उत्तर'), {
         x: 7.85,
-        y: 1.98,
+        y: 2.22,
         w: 4.55,
         colW: [2.55, 0.95, 1.05],
         rowH: tableItems.length <= 6 ? 0.48 : 0.39,
         border: { type: 'solid', color: COLORS.border, pt: 0.6 },
-        margin: [0.04, 0.08, 0.04, 0.08]
+        margin: [0.05, 0.08, 0.05, 0.08]
     });
 
     return items.slice(9);
@@ -592,7 +632,7 @@ function addNativeChart(pptx, slide, title, labels, values, chartType = 'doughnu
 function addCategoryDetailSlides(pptx, items, title) {
     const itemsPerSlide = 16;
     for (let start = 0; start < items.length; start += itemsPerSlide) {
-        const slide = pptx.addSlide({ masterName: 'MASTER_CONTENT' });
+        const slide = addContentSlide(pptx);
         addSlideTitle(pptx, slide, `${title} — थप वर्गहरू`);
         addReadableTextPanel(pptx, slide, 0.68, 1.72, 12.0, 5.1);
 
@@ -631,7 +671,7 @@ function addFacilitySummarySlides(pptx, records) {
 
     for (let start = 0; start < entries.length; start += chunkSize) {
         const chunk = entries.slice(start, start + chunkSize);
-        const slide = pptx.addSlide({ masterName: 'MASTER_CONTENT' });
+        const slide = addContentSlide(pptx);
         const partLabel = entries.length > chunkSize ? ` (${Math.floor(start / chunkSize) + 1}/${Math.ceil(entries.length / chunkSize)})` : '';
         addSlideTitle(pptx, slide, `कार्यालय सुविधाको अवस्था — तुलनात्मक विश्लेषण${partLabel}`);
         addReadableTextPanel(pptx, slide, 0.68, 1.72, 12.0, 5.1);
@@ -745,7 +785,7 @@ function addMonitoringTextSlides(pptx, records, field, slideTitle, colHeader) {
         .filter(item => item.text);
 
     if (!entries.length) {
-        const slide = pptx.addSlide({ masterName: 'MASTER_CONTENT' });
+        const slide = addContentSlide(pptx);
         addSlideTitle(pptx, slide, slideTitle);
         addReadableTextPanel(pptx, slide, 1.2, 2.2, 10.9, 2.2);
         slide.addText('डाटा उपलब्ध छैन', {
@@ -758,7 +798,7 @@ function addMonitoringTextSlides(pptx, records, field, slideTitle, colHeader) {
     const perSlide = 6;
     const totalSlides = Math.ceil(entries.length / perSlide);
     for (let start = 0; start < entries.length; start += perSlide) {
-        const slide = pptx.addSlide({ masterName: 'MASTER_CONTENT' });
+        const slide = addContentSlide(pptx);
         const pageSuffix = totalSlides > 1 ? ` (${Math.floor(start / perSlide) + 1}/${totalSlides})` : '';
         addSlideTitle(pptx, slide, `${slideTitle}${pageSuffix}`);
         addReadableTextPanel(pptx, slide, 0.68, 1.72, 12.0, 5.1);
@@ -780,10 +820,11 @@ function addMonitoringTextSlides(pptx, records, field, slideTitle, colHeader) {
         chunk.forEach((item, idx) => {
             const rowFill = idx % 2 === 0 ? COLORS.white : COLORS.pale;
             const officeLabel = item.district ? `${item.office}\n(${item.district})` : item.office;
+            const textFontSize = item.text.length > 140 ? 8.2 : 9;
             rows.push([
                 { text: toNepaliDigits(start + idx + 1), options: { fill: { color: rowFill }, color: COLORS.navy, bold: true, fontFace: FONT_FACE, fontSize: 9, align: 'center', valign: 'middle' } },
                 { text: officeLabel, options: { fill: { color: rowFill }, color: COLORS.ink, bold: true, fontFace: FONT_FACE, fontSize: 9, align: 'left', valign: 'middle' } },
-                { text: item.text, options: { fill: { color: rowFill }, color: COLORS.ink, fontFace: FONT_FACE, fontSize: 9, align: 'left', valign: 'middle' } }
+                { text: item.text, options: { fill: { color: rowFill }, color: COLORS.ink, fontFace: FONT_FACE, fontSize: textFontSize, align: 'left', valign: 'middle' } }
             ]);
         });
 
@@ -846,7 +887,7 @@ function aggregateStaffingMetrics(records) {
 function addStaffingSlides(pptx, records) {
     const title = 'समग्र कार्यालयहरूको कर्मचारी दरबन्दी तथा पदपूर्तिको अवस्था';
     if (!records.length) {
-        const slide = pptx.addSlide({ masterName: 'MASTER_CONTENT' });
+        const slide = addContentSlide(pptx);
         addSlideTitle(pptx, slide, title);
         addReadableTextPanel(pptx, slide, 1.2, 2.2, 10.9, 2.2);
         slide.addText('डाटा उपलब्ध छैन', {
@@ -856,7 +897,7 @@ function addStaffingSlides(pptx, records) {
         return;
     }
 
-    const slide = pptx.addSlide({ masterName: 'MASTER_CONTENT' });
+    const slide = addContentSlide(pptx);
     addSlideTitle(pptx, slide, title);
     addReadableTextPanel(pptx, slide, 0.68, 1.72, 12.0, 5.1);
 
@@ -966,7 +1007,7 @@ function addTextSuggestionsSlides(pptx, records, field, title) {
         .filter(Boolean);
 
     if (!suggestions.length) {
-        const slide = pptx.addSlide({ masterName: 'MASTER_CONTENT' });
+        const slide = addContentSlide(pptx);
         addSlideTitle(pptx, slide, title);
         addReadableTextPanel(pptx, slide, 1.2, 2.2, 10.9, 2.2);
         slide.addText('डाटा उपलब्ध छैन', {
@@ -979,7 +1020,7 @@ function addTextSuggestionsSlides(pptx, records, field, title) {
     const perSlide = 8;
     const totalSlides = Math.ceil(suggestions.length / perSlide);
     for (let start = 0; start < suggestions.length; start += perSlide) {
-        const slide = pptx.addSlide({ masterName: 'MASTER_CONTENT' });
+        const slide = addContentSlide(pptx);
         const pageSuffix = totalSlides > 1 ? ` (${Math.floor(start / perSlide) + 1}/${totalSlides})` : '';
         addSlideTitle(pptx, slide, `${title}${pageSuffix}`);
         addReadableTextPanel(pptx, slide, 0.68, 1.72, 12.0, 5.1);
@@ -1049,7 +1090,7 @@ function addKpiSlides(pptx) {
         throw new Error('dashboardKpiGrid मा कुनै KPI तथ्याङ्क उपलब्ध छैन।');
     }
     for (let start = 0; start < kpis.length; start += 6) {
-        const slide = pptx.addSlide({ masterName: 'MASTER_CONTENT' });
+        const slide = addContentSlide(pptx);
         addSlideTitle(pptx, slide, 'समय/पोशाक अनुगमन — मुख्य सूचक (KPI) विवरण');
         const chunk = kpis.slice(start, start + 6);
         const cols = Math.min(chunk.length, 3);
@@ -1141,10 +1182,10 @@ async function generateAndDownloadPptx() {
     if (view === 'survey') {
         fileName = 'Citizen_Survey';
         addExecutiveCoverSlide(pptx, reportTitle, 'सेवाग्राही सर्वेक्षण: अनुगमन तथा सन्तुष्टि विश्लेषण प्रतिवेदन', geography, reportPeriod, context);
-        addGeographyMapSlide(pptx, 'सेवाग्राही सर्वेक्षण: अनुगमन क्षेत्र तथा भौगोलिक विवरण', geography);
+        await addGeographyMapSlide(pptx, 'सेवाग्राही सर्वेक्षण: अनुगमन क्षेत्र तथा भौगोलिक विवरण', geography);
 
         // Slide 3: Executive Summary + Gender Breakdown
-        const summarySlide = pptx.addSlide({ masterName: 'MASTER_CONTENT' });
+        const summarySlide = addContentSlide(pptx);
         addSlideTitle(pptx, summarySlide, 'सेवाग्राही सर्वेक्षणको समग्र विवरण');
 
         const totalResponses = appState.filteredSubmissions.length;
@@ -1188,7 +1229,8 @@ async function generateAndDownloadPptx() {
             showLegend: true, legendPos: 'b',
             showValue: false, showPercent: true, showCategoryName: false,
             fontFace: FONT_FACE, fontSize: 10.5,
-            dataLabelColor: COLORS.ink, dataLabelFontFace: FONT_FACE, dataLabelFontSize: 10,
+            dataLabelColor: COLORS.white, dataLabelFontFace: FONT_FACE, dataLabelFontSize: 10.5, dataLabelFontBold: true,
+            dataLabelPosition: 'bestFit',
             legendColor: COLORS.ink, legendFontFace: FONT_FACE, legendFontSize: 10.5,
             chartArea: { fill: { color: COLORS.white } },
             plotArea: { fill: { color: COLORS.white } },
@@ -1205,7 +1247,7 @@ async function generateAndDownloadPptx() {
 
         for (const [field, title] of Object.entries(SURVEY_QUESTIONS)) {
             const data = countField(appState.filteredSubmissions, field);
-            const slide = pptx.addSlide({ masterName: 'MASTER_CONTENT' });
+            const slide = addContentSlide(pptx);
             const extraItems = addNativeChart(pptx, slide, title, data.labels, data.values, data.labels.length <= 5 ? 'doughnut' : 'bar');
             addCategoryDetailSlides(pptx, extraItems, title);
 
@@ -1213,7 +1255,7 @@ async function generateAndDownloadPptx() {
             for (const subConfig of subConfigs) {
                 const subData = countConditionalQuestion(appState.filteredSubmissions, field, subConfig);
                 if (subData) {
-                    const subSlide = pptx.addSlide({ masterName: 'MASTER_CONTENT' });
+                    const subSlide = addContentSlide(pptx);
                     const subExtra = addNativeChart(
                         pptx,
                         subSlide,
@@ -1230,12 +1272,12 @@ async function generateAndDownloadPptx() {
                 addTextSuggestionsSlides(pptx, appState.filteredSubmissions, 'sujhaw', '८. सुधारका लागि सुझाव');
 
                 const goodOffices = countField(appState.filteredSubmissions, 'ramro_karyalay', false);
-                const goodSlide = pptx.addSlide({ masterName: 'MASTER_CONTENT' });
+                const goodSlide = addContentSlide(pptx);
                 const goodExtra = addNativeChart(pptx, goodSlide, '९. राम्रो सेवा प्रवाह गर्ने कार्यालय', goodOffices.labels, goodOffices.values, 'bar');
                 addCategoryDetailSlides(pptx, goodExtra, '९. राम्रो सेवा प्रवाह गर्ने कार्यालय');
 
                 const weakOffices = countField(appState.filteredSubmissions, 'weak_karyalay', false);
-                const weakSlide = pptx.addSlide({ masterName: 'MASTER_CONTENT' });
+                const weakSlide = addContentSlide(pptx);
                 const weakExtra = addNativeChart(pptx, weakSlide, '१०. सेवा प्रवाह कमजोर कार्यालय', weakOffices.labels, weakOffices.values, 'bar');
                 addCategoryDetailSlides(pptx, weakExtra, '१०. सेवा प्रवाह कमजोर कार्यालय');
             }
@@ -1243,10 +1285,10 @@ async function generateAndDownloadPptx() {
     } else if (view === 'monitoring') {
         fileName = 'Office_Monitoring';
         addExecutiveCoverSlide(pptx, reportTitle, 'कार्यालय अनुगमन: सेवा प्रवाह तथा भौतिक सुविधा मूल्याङ्कन', geography, reportPeriod, context);
-        addGeographyMapSlide(pptx, 'कार्यालय अनुगमन: अनुगमन क्षेत्र तथा भौगोलिक विवरण', geography);
+        await addGeographyMapSlide(pptx, 'कार्यालय अनुगमन: अनुगमन क्षेत्र तथा भौगोलिक विवरण', geography);
 
         // Slide 3: Executive Summary Dashboard
-        const summarySlide = pptx.addSlide({ masterName: 'MASTER_CONTENT' });
+        const summarySlide = addContentSlide(pptx);
         addSlideTitle(pptx, summarySlide, 'कार्यालय अनुगमन — कार्यकारी सारांश');
 
         const records = appState.filteredMonitorings;
@@ -1326,7 +1368,7 @@ async function generateAndDownloadPptx() {
 
         for (const [field, title] of Object.entries(MONITORING_QUESTIONS)) {
             const data = countMonitoringField(records, field);
-            const slide = pptx.addSlide({ masterName: 'MASTER_CONTENT' });
+            const slide = addContentSlide(pptx);
             const slideTitle = `अनुगमन विषयगत विश्लेषण — ${title}`;
             const extraItems = addNativeChart(pptx, slide, slideTitle, data.labels, data.values, data.labels.length <= 5 ? 'doughnut' : 'bar');
             addCategoryDetailSlides(pptx, extraItems, slideTitle);
@@ -1339,7 +1381,7 @@ async function generateAndDownloadPptx() {
     } else if (view === 'attendance') {
         fileName = 'Time_Dress_Monitoring';
         addExecutiveCoverSlide(pptx, reportTitle, 'समय तथा पोशाक अनुगमन: कर्मचारी अनुशासन प्रतिवेदन', geography, reportPeriod, context);
-        addGeographyMapSlide(pptx, 'समय/पोशाक अनुगमन: अनुगमन क्षेत्र तथा भौगोलिक विवरण', geography);
+        await addGeographyMapSlide(pptx, 'समय/पोशाक अनुगमन: अनुगमन क्षेत्र तथा भौगोलिक विवरण', geography);
         addKpiSlides(pptx);
     }
 
@@ -1349,5 +1391,174 @@ async function generateAndDownloadPptx() {
         fileName += '_2083-84';
     }
 
-    await pptx.writeFile({ fileName: `${fileName}.pptx` });
+    const rawBuffer = await pptx.write({ outputType: 'arraybuffer' });
+    const validatedBlob = await repairAndValidatePptx(rawBuffer);
+    triggerPptxDownload(validatedBlob, `${fileName}.pptx`);
+}
+
+function stripInvalidXmlChars(xml) {
+    return xml.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '');
+}
+
+function renumberShapeIds(xml) {
+    let nextId = 1;
+    return xml.replace(/(<p:cNvPr\b[^>]*\bid=")(\d+)(")/g, (_, prefix, _oldId, suffix) => `${prefix}${nextId++}${suffix}`);
+}
+
+function fixChartAxisIds(xml) {
+    if (xml.includes('<c:serAx>')) return xml;
+    return xml.replace(/<c:axId\b[^>]*val="2094734556"[^>]*\/>/g, '');
+}
+
+function resolveZipTarget(relsPath, target) {
+    const cleanTarget = target.split('#')[0];
+    if (!cleanTarget || /^[a-z]+:/i.test(cleanTarget)) return null;
+    if (cleanTarget.startsWith('/')) return cleanTarget.slice(1);
+    // relsPath is e.g. "ppt/slides/_rels/slide1.xml.rels" -> base dir is "ppt/slides"
+    const baseParts = relsPath.split('/');
+    baseParts.pop(); // remove filename
+    if (baseParts[baseParts.length - 1] === '_rels') baseParts.pop();
+    const resolved = [...baseParts];
+    for (const seg of cleanTarget.split('/')) {
+        if (!seg || seg === '.') continue;
+        if (seg === '..') resolved.pop();
+        else resolved.push(seg);
+    }
+    return resolved.join('/');
+}
+
+async function repairAndValidatePptx(rawBuffer) {
+    const zip = await JSZip.loadAsync(rawBuffer);
+
+    // 1. Strip invalid XML control characters & fix duplicate p:cNvPr IDs in slides/layouts/masters
+    const xmlPaths = Object.keys(zip.files).filter(name => !zip.files[name].dir && (name.endsWith('.xml') || name.endsWith('.rels')));
+    for (const path of xmlPaths) {
+        let xml = stripInvalidXmlChars(await zip.files[path].async('string'));
+        if (/^ppt\/(slides\/slide|slideLayouts\/slideLayout|slideMasters\/slideMaster)\d+\.xml$/i.test(path)) {
+            xml = renumberShapeIds(xml);
+        } else if (/^ppt\/charts\/chart\d+\.xml$/i.test(path)) {
+            xml = fixChartAxisIds(xml);
+        }
+        zip.file(path, xml);
+    }
+
+    // 2. Remove broken Override entries from [Content_Types].xml (e.g. non-existent slideMaster2..N)
+    if (zip.files['[Content_Types].xml']) {
+        let ctXml = await zip.files['[Content_Types].xml'].async('string');
+        ctXml = ctXml.replace(/<Override\b[^>]*PartName="([^"]+)"[^>]*\/>/g, (tag, partName) => {
+            const zipPath = partName.replace(/^\//, '');
+            return zip.files[zipPath] ? tag : '';
+        });
+        zip.file('[Content_Types].xml', ctXml);
+    }
+
+    // 2b. Repair embedded chart Excel workbooks (empty <v></v> cells and dangling table1.xml refs)
+    const xlsxPaths = Object.keys(zip.files).filter(name => /^ppt\/embeddings\/.*\.xlsx$/i.test(name));
+    for (const xlsxPath of xlsxPaths) {
+        const xlsxBuf = await zip.files[xlsxPath].async('arraybuffer');
+        const xZip = await JSZip.loadAsync(xlsxBuf);
+        if (xZip.files['xl/worksheets/sheet1.xml']) {
+            let sheetXml = await xZip.files['xl/worksheets/sheet1.xml'].async('string');
+            sheetXml = sheetXml.replace(/<v><\/v>/g, '<v>0</v>');
+            xZip.file('xl/worksheets/sheet1.xml', sheetXml);
+        }
+        if (xZip.files['xl/worksheets/_rels/sheet1.xml.rels'] && !xZip.files['xl/tables/table1.xml']) {
+            let sRels = await xZip.files['xl/worksheets/_rels/sheet1.xml.rels'].async('string');
+            sRels = sRels.replace(/<Relationship\b[^>]*Target="\.\.\/tables\/table1\.xml"[^>]*\/>/g, '');
+            xZip.file('xl/worksheets/_rels/sheet1.xml.rels', sRels);
+        }
+        if (xZip.files['[Content_Types].xml'] && !xZip.files['xl/tables/table1.xml']) {
+            let xCt = await xZip.files['[Content_Types].xml'].async('string');
+            xCt = xCt.replace(/<Override\b[^>]*PartName="\/xl\/tables\/table1\.xml"[^>]*\/>/g, '');
+            xZip.file('[Content_Types].xml', xCt);
+        }
+        const fixedXlsx = await xZip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' });
+        zip.file(xlsxPath, fixedXlsx);
+    }
+
+    // 3. Automatic Pre-Download OOXML Validation
+    const requiredCoreFiles = [
+        '[Content_Types].xml',
+        '_rels/.rels',
+        'ppt/presentation.xml',
+        'ppt/_rels/presentation.xml.rels',
+        'ppt/slideMasters/slideMaster1.xml'
+    ];
+    for (const req of requiredCoreFiles) {
+        if (!zip.files[req]) {
+            throw new Error(`PPTX संरचना त्रुटि: आवश्यक फाइल (${req}) फेला परेन।`);
+        }
+    }
+
+    const parser = typeof DOMParser !== 'undefined' ? new DOMParser() : null;
+    for (const path of xmlPaths) {
+        const xml = await zip.files[path].async('string');
+        if (parser) {
+            const doc = parser.parseFromString(xml, 'application/xml');
+            if (doc.querySelector('parsererror')) {
+                throw new Error(`PPTX XML त्रुटि: ${path} अमान्य XML छ।`);
+            }
+        }
+        if (/^ppt\/(slides\/slide|slideLayouts\/slideLayout|slideMasters\/slideMaster)\d+\.xml$/i.test(path)) {
+            const ids = [...xml.matchAll(/<p:cNvPr\b[^>]*\bid="(\d+)"/g)].map(m => m[1]);
+            if (new Set(ids).size !== ids.length) {
+                throw new Error(`PPTX ID त्रुटि: ${path} मा दोहोरिएको Shape ID भेटियो।`);
+            }
+        }
+        if (path.endsWith('.rels')) {
+            const relIds = [...xml.matchAll(/<Relationship\b[^>]*\bId="([^"]+)"/g)].map(m => m[1]);
+            if (new Set(relIds).size !== relIds.length) {
+                throw new Error(`PPTX Relationship त्रुटि: ${path} मा दोहोरिएको rId भेटियो।`);
+            }
+            for (const match of xml.matchAll(/<Relationship\b[^>]*Target="([^"]+)"[^>]*>/g)) {
+                if (/TargetMode="External"/i.test(match[0])) continue;
+                const resolved = resolveZipTarget(path, match[1]);
+                if (resolved && !zip.files[resolved]) {
+                    throw new Error(`PPTX Relationship त्रुटि: ${path} को लक्ष्य (${resolved}) फेला परेन।`);
+                }
+            }
+        }
+        if (/^ppt\/charts\/chart\d+\.xml$/i.test(path) && !xml.includes('<c:serAx>')) {
+            const barChartMatch = xml.match(/<c:barChart>([\s\S]*?)<\/c:barChart>/);
+            if (barChartMatch) {
+                const axIds = [...barChartMatch[1].matchAll(/<c:axId\b[^>]*val="([^"]+)"/g)].map(m => m[1]);
+                if (axIds.length > 2) {
+                    throw new Error(`PPTX Chart त्रुटि: ${path} मा अतिरिक्त axId भेटियो।`);
+                }
+            }
+        }
+    }
+
+    const ctCheck = await zip.files['[Content_Types].xml'].async('string');
+    for (const match of ctCheck.matchAll(/PartName="([^"]+)"/g)) {
+        const zipPath = match[1].replace(/^\//, '');
+        if (!zip.files[zipPath]) {
+            throw new Error(`PPTX Content-Type त्रुटि: ${zipPath} फाइल अस्तित्वमा छैन।`);
+        }
+    }
+
+    const blob = await zip.generateAsync({
+        type: 'blob',
+        mimeType: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+        compression: 'DEFLATE',
+        compressionOptions: { level: 6 }
+    });
+    if (!blob || blob.size === 0) {
+        throw new Error('PPTX फाइल खाली (0 bytes) तयार भयो।');
+    }
+    return blob;
+}
+
+function triggerPptxDownload(blob, fileName) {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = fileName;
+    link.style.display = 'none';
+    document.body.appendChild(link);
+    link.click();
+    setTimeout(() => {
+        link.remove();
+        URL.revokeObjectURL(url);
+    }, 10000);
 }

@@ -80,7 +80,7 @@ async function handleLoginSubmit(e) {
 
     const btn = document.getElementById('loginBtn');
     if (btn) btn.disabled = true;
-    showLoading('प्रमाणिकरण गरिँदैछ...');
+    showLoading('प्रमाणीकरण गरिँदैछ...');
 
     try {
         let user = null;
